@@ -674,7 +674,9 @@
       "toggleHint": "Wird als heute durchgeführt gespeichert und ist abrechenbar. Kein Behandlungsplan nötig.",
       "recorded": "Als durchgeführt erfasst",
       "collect": "Zur Zahlung",
-      "notMarked": "Die Behandlung wurde angelegt, konnte aber nicht als durchgeführt markiert werden. Bitte manuell als durchgeführt markieren."
+      "notMarked": "Die Behandlung wurde angelegt, konnte aber nicht als durchgeführt markiert werden. Bitte manuell als durchgeführt markieren.",
+      "price": "Price",
+      "confirm": "Record"
     },
     "selectCondition": "Befund auswählen",
     "readOnly": "Nur Ansicht",

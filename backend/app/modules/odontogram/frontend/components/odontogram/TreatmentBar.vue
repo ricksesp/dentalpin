@@ -38,6 +38,8 @@ const props = withDefaults(defineProps<{
   /** "Registrar como realizado" switch (diagnosis / full modes): treatments are
    *  recorded as done today, ready to charge, with no plan (#1612). */
   recordPerformed?: boolean
+  /** Optional agreed price override while recording as performed (#1621). */
+  performedPrice?: number | null
 }>(), {
   mode: 'full'
 })
@@ -48,6 +50,7 @@ const emit = defineEmits<{
   'update:selectedStatus': [status: TreatmentStatus]
   'update:selectedPlanId': [planId: string | null]
   'update:recordPerformed': [value: boolean]
+  'update:performedPrice': [value: number | null]
   'treatmentSelect': [treatment: string]
   /** Fired after a global treatment is created and (optionally) added to the plan. */
   'treatmentApplied': [treatment: Treatment]
@@ -57,6 +60,7 @@ const emit = defineEmits<{
 
 const { t, locale } = useI18n()
 const { can } = usePermissions()
+const { symbol: currencySymbol } = useCurrency()
 
 // "Registrar como realizado": only for staff who may write treatments, and not
 // in planning mode (a plan context records planned work by definition).
@@ -64,6 +68,9 @@ const canRecordPerformed = computed(() =>
   props.mode !== 'planning' && can(PERMISSIONS.odontogram.treatmentsWrite)
 )
 const performedActive = computed(() => canRecordPerformed.value && !!props.recordPerformed)
+const canOverridePrice = computed(() =>
+  performedActive.value && can(PERMISSIONS.odontogram.treatmentsPriceOverride)
+)
 
 // Catalog integration - fetch treatments from catalog with fallback to constants
 const treatmentCatalog = useTreatmentCatalog()
@@ -124,6 +131,8 @@ function setRecordPerformed(value: boolean) {
 // Switching the switch invalidates the current pick (a diagnostic condition
 // cannot be performed; a global item only exists while it is on).
 watch(performedActive, () => {
+  pendingGlobalItem.value = null
+  archPickerItem.value = null
   if (!categories.value.includes(activeCategory.value)) {
     activeCategory.value = categories.value[0] || 'diagnostico'
   }
@@ -385,6 +394,8 @@ const globalsFilterHasNoResults = computed(() =>
 // empty the tab on return.
 watch(activeCategory, () => {
   globalsFilter.value = ''
+  pendingGlobalItem.value = null
+  archPickerItem.value = null
 })
 
 // ============================================================================
@@ -398,7 +409,59 @@ const performedToast = usePerformedToast()
 
 // Arch picker state: non-null while user must choose upper/lower for a global_arch.
 const archPickerItem = ref<OdontogramTreatment | null>(null)
+// Pending global_mouth item when price override is enabled, so the user sees
+// and can edit the prefilled catalog price before recording it (#1621).
+const pendingGlobalItem = ref<OdontogramTreatment | null>(null)
 const applyingGlobal = ref(false)
+
+// ============================================================================
+// Price override while recording as performed (#1621)
+// ============================================================================
+
+const activeCatalogItem = computed<OdontogramTreatment | null>(() => {
+  if (pendingGlobalItem.value) return pendingGlobalItem.value
+  if (archPickerItem.value) return archPickerItem.value
+  if (!props.selectedCatalogItemId) return null
+  return treatmentCatalog.treatments.value.find(c => c.id === props.selectedCatalogItemId) ?? null
+})
+
+const activeCatalogDefaultPrice = computed<number | null>(() => {
+  const raw = activeCatalogItem.value?.default_price
+  if (raw == null || raw === '') return null
+  const num = Number(raw)
+  return Number.isFinite(num) ? num : null
+})
+
+const priceInput = ref<string | number>('')
+
+watch(
+  [() => activeCatalogItem.value?.id, activeCatalogDefaultPrice, canOverridePrice],
+  () => {
+    if (canOverridePrice.value && activeCatalogDefaultPrice.value !== null) {
+      priceInput.value = activeCatalogDefaultPrice.value.toFixed(2)
+    } else {
+      priceInput.value = ''
+    }
+    emit('update:performedPrice', null)
+  },
+  { immediate: true }
+)
+
+const resolvedOverridePrice = computed<number | null>(() => {
+  if (!canOverridePrice.value) return null
+  const trimmed = String(priceInput.value ?? '').trim()
+  if (trimmed === '') return null
+  const parsed = Number(trimmed)
+  if (!Number.isFinite(parsed) || parsed < 0) return null
+  if (activeCatalogDefaultPrice.value !== null && parsed === activeCatalogDefaultPrice.value) {
+    return null
+  }
+  return parsed
+})
+
+watch(resolvedOverridePrice, (value) => {
+  emit('update:performedPrice', value)
+})
 
 function isGlobalItem(item: TreatmentBarItem): {
   catalog: OdontogramTreatment
@@ -415,7 +478,8 @@ function isGlobalItem(item: TreatmentBarItem): {
 async function applyGlobalTreatment(
   catalogItemId: string,
   scope: 'global_mouth' | 'global_arch',
-  arch?: Arch
+  arch?: Arch,
+  price?: number
 ) {
   if (!props.patientId) {
     console.error('TreatmentBar: patientId is required to apply a global treatment')
@@ -429,7 +493,8 @@ async function applyGlobalTreatment(
       scope,
       arch,
       status: 'planned',
-      performed
+      performed,
+      ...(performed && price !== undefined ? { price } : {})
     })
     if (!created) return
 
@@ -464,26 +529,49 @@ async function applyGlobalTreatment(
 
 async function selectGlobalArch(arch: Arch) {
   const item = archPickerItem.value
+  const overridePrice = resolvedOverridePrice.value ?? undefined
   archPickerItem.value = null
   if (!item) return
-  await applyGlobalTreatment(item.id, 'global_arch', arch)
+  await applyGlobalTreatment(item.id, 'global_arch', arch, overridePrice)
 }
 
 function cancelArchPicker() {
   archPickerItem.value = null
 }
 
+async function confirmPendingGlobal() {
+  const item = pendingGlobalItem.value
+  const overridePrice = resolvedOverridePrice.value ?? undefined
+  pendingGlobalItem.value = null
+  if (!item) return
+  await applyGlobalTreatment(item.id, 'global_mouth', undefined, overridePrice)
+}
+
+function cancelPendingGlobal() {
+  pendingGlobalItem.value = null
+}
+
 function selectTreatment(item: TreatmentBarItem) {
   // Globals shortcut: apply directly (mouth) or prompt for arch (arch).
+  // When price override is active, pause on a compact confirm strip so the
+  // prefilled catalog price can be adjusted before recording (#1621).
   const global = isGlobalItem(item)
   if (global) {
     if (global.scope === 'global_mouth') {
-      void applyGlobalTreatment(global.catalog.id, 'global_mouth')
+      archPickerItem.value = null
+      if (canOverridePrice.value) {
+        pendingGlobalItem.value = global.catalog
+      } else {
+        void applyGlobalTreatment(global.catalog.id, 'global_mouth')
+      }
     } else {
+      pendingGlobalItem.value = null
       archPickerItem.value = global.catalog
     }
     return
   }
+  pendingGlobalItem.value = null
+  archPickerItem.value = null
   return selectTreatmentRegular(item)
 }
 
@@ -535,8 +623,11 @@ function selectStatus(status: TreatmentStatus) {
 }
 
 function handleCancel() {
+  pendingGlobalItem.value = null
+  archPickerItem.value = null
   emit('update:selectedTreatment', null)
   emit('update:selectedCatalogItemId', null)
+  emit('update:performedPrice', null)
   emit('cancel')
 }
 
@@ -546,6 +637,8 @@ function handleCancel() {
 function isSelected(item: TreatmentBarItem): boolean {
   if (item.catalogItemId !== null) {
     return props.selectedCatalogItemId === item.catalogItemId
+      || pendingGlobalItem.value?.id === item.catalogItemId
+      || archPickerItem.value?.id === item.catalogItemId
   }
   return props.selectedTreatment === item.odontogramType
 }
@@ -713,6 +806,30 @@ const planMenuItems = computed(() => [
         <span>{{ t('odontogram.performed.toggle') }}</span>
       </button>
 
+      <!-- Agreed price override when recording as performed (#1621). -->
+      <label
+        v-if="canOverridePrice"
+        class="performed-price-field"
+        data-testid="performed-price-field"
+      >
+        <span class="performed-price-label">{{ t('odontogram.performed.price') }}</span>
+        <span class="performed-price-input-wrap">
+          <input
+            v-model="priceInput"
+            type="number"
+            min="0"
+            step="0.01"
+            inputmode="decimal"
+            class="performed-price-input"
+            :aria-label="t('odontogram.performed.price')"
+            :placeholder="activeCatalogDefaultPrice != null ? activeCatalogDefaultPrice.toFixed(2) : '0.00'"
+            data-testid="performed-price-input"
+            @keydown.enter.prevent="pendingGlobalItem && confirmPendingGlobal()"
+          >
+          <span class="performed-price-currency">{{ currencySymbol() }}</span>
+        </span>
+      </label>
+
       <!-- Plan Selector (only when status is"planned") -->
       <Transition
         enter-active-class="transition-all duration-200 ease-out"
@@ -814,6 +931,53 @@ const planMenuItems = computed(() => [
         </template>
       </div>
     </div>
+
+    <!-- Global mouth confirm strip when price override is enabled (#1621). -->
+    <Transition
+      enter-active-class="transition-all duration-200 ease-out"
+      enter-from-class="opacity-0 -translate-y-2"
+      enter-to-class="opacity-100 translate-y-0"
+      leave-active-class="transition-all duration-150 ease-in"
+      leave-from-class="opacity-100"
+      leave-to-class="opacity-0"
+    >
+      <div
+        v-if="pendingGlobalItem"
+        class="arch-picker"
+        data-testid="global-confirm-bar"
+      >
+        <div class="arch-picker-label">
+          {{ pendingGlobalItem.names[locale] || pendingGlobalItem.names.es || pendingGlobalItem.internal_code }}
+        </div>
+        <div class="arch-picker-buttons">
+          <button
+            type="button"
+            class="arch-btn arch-btn-confirm"
+            :disabled="applyingGlobal"
+            data-testid="confirm-global-performed"
+            @click="confirmPendingGlobal"
+          >
+            <UIcon
+              name="i-lucide-check"
+              class="w-4 h-4"
+            />
+            <span>{{ t('odontogram.performed.confirm') }}</span>
+          </button>
+          <button
+            type="button"
+            class="arch-btn arch-btn-cancel"
+            :disabled="applyingGlobal"
+            @click="cancelPendingGlobal"
+          >
+            <UIcon
+              name="i-lucide-x"
+              class="w-4 h-4"
+            />
+            <span>{{ t('common.cancel') }}</span>
+          </button>
+        </div>
+      </div>
+    </Transition>
 
     <!-- Arch picker: shown when user selected a global_arch item and must pick arch. -->
     <Transition
@@ -1160,6 +1324,85 @@ const planMenuItems = computed(() => [
   color: #86EFAC;
   background: rgba(22, 163, 74, 0.2);
   border-color: #16A34A;
+}
+
+.performed-price-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  font-size: 13px;
+  color: #166534;
+  background: #F0FDF4;
+  border: 1px solid #86EFAC;
+  border-radius: 8px;
+}
+
+:root.dark .performed-price-field {
+  color: #86EFAC;
+  background: rgba(22, 163, 74, 0.12);
+  border-color: rgba(22, 163, 74, 0.45);
+}
+
+.performed-price-label {
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.performed-price-input-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding-inline: 6px;
+  background: white;
+  border: 1px solid #D4D4D8;
+  border-radius: 6px;
+}
+
+:root.dark .performed-price-input-wrap {
+  background: #18181B;
+  border-color: #3F3F46;
+}
+
+.performed-price-input {
+  width: 72px;
+  padding-block: 2px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: #18181B;
+  background: transparent;
+  border: none;
+  outline: none;
+}
+
+:root.dark .performed-price-input {
+  color: #F4F4F5;
+}
+
+.performed-price-currency {
+  font-size: 12px;
+  color: #71717A;
+}
+
+:root.dark .performed-price-currency {
+  color: #A1A1AA;
+}
+
+.arch-btn-confirm {
+  color: #166534;
+  border-color: #86EFAC;
+}
+
+.arch-btn-confirm:hover:not(:disabled) {
+  background: #DCFCE7;
+  border-color: #16A34A;
+  box-shadow: 0 2px 6px rgba(22, 163, 74, 0.2);
+}
+
+:root.dark .arch-btn-confirm {
+  color: #86EFAC;
+  border-color: rgba(22, 163, 74, 0.5);
 }
 
 .status-dot {

@@ -12,7 +12,6 @@ import { PERMISSIONS } from '~~/app/config/permissions'
 
 export function usePerformedToast() {
   const toast = useToast()
-  const router = useRouter()
   const { t } = useI18n()
   const { can } = usePermissions()
 
@@ -24,13 +23,13 @@ export function usePerformedToast() {
     title: string
     patientId: string
     /** Extra actions (e.g. Undo) shown before "Ir a cobrar". */
-    actions?: Array<{ label: string, onClick: () => void }>
+    actions?: Array<{ label: string, onClick?: () => void, to?: string }>
   }) {
-    const actions = [...(opts.actions ?? [])]
+    const actions: Array<{ label: string, onClick?: () => void, to?: string }> = [...(opts.actions ?? [])]
     if (can(PERMISSIONS.payments.recordRead)) {
       actions.push({
         label: t('odontogram.performed.collect'),
-        onClick: () => { void router.push(collectRoute(opts.patientId)) }
+        to: collectRoute(opts.patientId)
       })
     }
     toast.add({

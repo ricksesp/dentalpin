@@ -674,7 +674,9 @@
       "toggleHint": "Enregistré comme réalisé aujourd'hui et prêt à être encaissé. Aucun plan de traitement nécessaire.",
       "recorded": "Enregistré comme réalisé",
       "collect": "Aller à l'encaissement",
-      "notMarked": "Le traitement a été créé mais n'a pas pu être marqué comme réalisé. Marquez-le manuellement comme réalisé."
+      "notMarked": "Le traitement a été créé mais n'a pas pu être marqué comme réalisé. Marquez-le manuellement comme réalisé.",
+      "price": "Price",
+      "confirm": "Record"
     },
     "selectCondition": "Sélectionner l'état",
     "readOnly": "Lecture seule",

@@ -115,6 +115,16 @@ watch(
   { immediate: true }
 )
 
+// Keep `route.query.tab` in sync when switching tabs manually so deep-links
+// back to another tab (e.g. `?tab=administration&adminMode=payments` from a
+// toast or header CTA) always see a real query change instead of a stale
+// `?tab=administration` left over from an earlier visit.
+watch(activeTab, (tab) => {
+  const current = typeof route.query.tab === 'string' ? route.query.tab : 'summary'
+  if (current === tab) return
+  void router.replace({ query: { ...route.query, tab } })
+})
+
 const patientTabsContext = computed(() => ({ patientId }))
 const registeredTabs = computed(() =>
   resolve('patient.detail.tabs', patientTabsContext.value).flatMap(entry =>

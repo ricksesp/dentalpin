@@ -129,6 +129,9 @@ const selectedTreatmentStatus = ref<TreatmentStatus>('existing')
 // "Registrar como realizado" switch of the TreatmentBar (walk-in visits, #1612):
 // new treatments are created and performed in one go, without a plan.
 const recordPerformed = ref(false)
+// Optional agreed price override when recording as performed (#1621).
+// Null when unchanged from the catalog default price.
+const performedPrice = ref<number | null>(null)
 
 // Multi-tooth selection (bridges, splints, multiple veneers/crowns)
 const multiToothSelection = ref<{ teeth: number[], anchor: number | null }>({ teeth: [], anchor: null })
@@ -501,8 +504,9 @@ async function confirmMultiToothSelection(
   }
 
   const performed = isRecordingPerformed.value
+  const priceOpt = performedPrice.value !== null ? { price: performedPrice.value } : undefined
   const created = performed
-    ? await createPerformedTreatment(props.patientId, payload)
+    ? await createPerformedTreatment(props.patientId, payload, priceOpt)
     : await createTreatment(props.patientId, payload)
   if (!created) {
     showMultiToothConfirm.value = false
@@ -526,6 +530,7 @@ async function confirmMultiToothSelection(
   emit('treatmentsChanged')
   selectedTreatmentType.value = null
   selectedCatalogItemId.value = null
+  performedPrice.value = null
 }
 
 function resetMultiToothSelection() {
@@ -562,8 +567,9 @@ async function applyTreatment(toothNumber: number, surfaces?: Surface[]) {
   if (surfaces?.length) payload.surfaces = surfaces
 
   const performed = isRecordingPerformed.value
+  const priceOpt = performedPrice.value !== null ? { price: performedPrice.value } : undefined
   const treatment = performed
-    ? await createPerformedTreatment(props.patientId, payload)
+    ? await createPerformedTreatment(props.patientId, payload, priceOpt)
     : await createTreatment(props.patientId, payload)
   if (!treatment) return
 
@@ -595,6 +601,7 @@ async function applyTreatment(toothNumber: number, surfaces?: Surface[]) {
   emit('treatmentsChanged')
   selectedTreatmentType.value = null
   selectedCatalogItemId.value = null
+  performedPrice.value = null
 }
 
 function handleSurfaceConfirm(surfaces: Surface[]) {
@@ -615,6 +622,7 @@ async function handleUndo() {
 function cancelClickToApplyMode() {
   selectedTreatmentType.value = null
   selectedCatalogItemId.value = null
+  performedPrice.value = null
   hoveredTooth.value = null
   resetMultiToothSelection()
 }
@@ -950,8 +958,9 @@ defineExpose({
         v-if="!isReadonly"
         v-model:selected-treatment="selectedTreatmentType"
         v-model:selected-catalog-item-id="selectedCatalogItemId"
-        :selected-status="selectedTreatmentStatus"
         v-model:record-performed="recordPerformed"
+        v-model:performed-price="performedPrice"
+        :selected-status="selectedTreatmentStatus"
         :selected-plan-id="planId"
         :plan-context-title="planTitle"
         :patient-id="patientId"

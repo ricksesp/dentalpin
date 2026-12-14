@@ -1,6 +1,7 @@
 """Business logic service for odontogram module."""
 
 from datetime import UTC, date, datetime, time, timedelta
+from decimal import Decimal
 from uuid import UUID
 
 from sqlalchemy import func, or_, select, update
@@ -821,6 +822,7 @@ class TreatmentService:
         treatment_id: UUID,
         user_id: UUID,
         notes: str | None = None,
+        price: Decimal | None = None,
         publish_price: bool = True,
         refuse_if_performed: bool = True,
     ) -> Treatment | None:
@@ -854,6 +856,8 @@ class TreatmentService:
         treatment.performed_by = user_id
         if notes:
             treatment.notes = notes
+        if price is not None:
+            treatment.price_snapshot = price
         await db.flush()
 
         await event_bus.publish(

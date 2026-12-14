@@ -14,7 +14,8 @@ Routes mounted at `/api/v1/odontogram/`.
 ## Permissions
 
 `odontogram.read`, `odontogram.write`,
-`odontogram.treatments.read`, `odontogram.treatments.write`.
+`odontogram.treatments.read`, `odontogram.treatments.write`,
+`odontogram.treatments.price_override`.
 
 ## Events emitted
 
@@ -57,6 +58,15 @@ None.
   event carries the catalog price; no plan is involved, so the
   treatment_plan active-plan rule is untouched. If the perform call fails
   the treatment stays `planned` and the user is warned.
+- **Price override on `PATCH …/perform` (#1621)**: `TreatmentPerform`
+  accepts an optional `price` (`Decimal >= 0`), gated on
+  `odontogram.treatments.price_override` (403 when omitted from the caller's
+  role). When supplied, `TreatmentService.perform` sets
+  `treatment.price_snapshot = price` before publishing
+  `odontogram.treatment.performed`, so payments books the agreed amount.
+  Omitting `price` keeps the catalog snapshot. Default grants mirror
+  `treatments.write` (`admin`, `dentist`); clinics can grant
+  `odontogram.treatments.price_override` to other roles from role settings.
 - **`treatment.deleted` and `treatment.status_changed` are published
   transactionally** (`db=db`): payments deletes the treatment's
   NULL-session earned row when it is deleted or leaves `performed` (#896).

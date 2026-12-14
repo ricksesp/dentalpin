@@ -29,6 +29,7 @@ vi.stubGlobal('usePerformedToast', () => ({ show: perfToast }))
 afterAll(() => vi.unstubAllGlobals())
 
 const WRITE = 'odontogram.treatments.write'
+const PRICE_OVERRIDE = 'odontogram.treatments.price_override'
 const PATIENT = '00000000-0000-4000-8000-000000000001'
 
 const composite = {
@@ -61,6 +62,8 @@ const checkup = {
 }
 
 const toggle = '[data-testid="record-performed-toggle"]'
+const priceInput = '[data-testid="performed-price-input"]'
+const confirmGlobal = '[data-testid="confirm-global-performed"]'
 
 async function mountBar(props: Record<string, unknown>) {
   const wrapper = await mountSuspended(TreatmentBar, {
@@ -148,5 +151,87 @@ describe('TreatmentBar record-as-performed (#1612)', () => {
     await item!.trigger('click')
     await flushPromises()
     expect(perfToast).not.toHaveBeenCalled()
+  })
+})
+
+describe('TreatmentBar price override on perform (#1621)', () => {
+  it('shows the price input only with the switch on AND odontogram.treatments.price_override', async () => {
+    granted.value = new Set([WRITE, PRICE_OVERRIDE])
+    const switchOff = await mountBar({ mode: 'diagnosis', recordPerformed: false })
+    expect(switchOff.find(priceInput).exists()).toBe(false)
+
+    granted.value = new Set([WRITE])
+    const noPerm = await mountBar({ mode: 'diagnosis', recordPerformed: true })
+    expect(noPerm.find(priceInput).exists()).toBe(false)
+
+    granted.value = new Set([WRITE, PRICE_OVERRIDE])
+    const allowed = await mountBar({ mode: 'diagnosis', recordPerformed: true })
+    expect(allowed.find(priceInput).exists()).toBe(true)
+  })
+
+  it('prefills catalog price for a selected tooth treatment and emits override only when changed', async () => {
+    granted.value = new Set([WRITE, PRICE_OVERRIDE])
+    const wrapper = await mountBar({
+      mode: 'diagnosis',
+      recordPerformed: true,
+      selectedCatalogItemId: composite.id,
+      selectedTreatment: 'filling_composite'
+    })
+
+    const input = wrapper.find(priceInput)
+    expect((input.element as HTMLInputElement).value).toBe('90.00')
+
+    await input.setValue('75.50')
+    await flushPromises()
+    expect(wrapper.emitted('update:performedPrice')?.at(-1)).toEqual([75.5])
+
+    await input.setValue('90')
+    await flushPromises()
+    expect(wrapper.emitted('update:performedPrice')?.at(-1)).toEqual([null])
+  })
+
+  it('prefills and sends price on Boca completa only when changed', async () => {
+    granted.value = new Set([WRITE, PRICE_OVERRIDE])
+    createGlobalTreatment.mockResolvedValue({
+      id: 't3',
+      status: 'existing',
+      clinical_type: 'other',
+      catalog_item: { names: { en: 'Synthetic checkup' } }
+    })
+
+    const wrapper = await mountBar({ mode: 'diagnosis', recordPerformed: true })
+    const tab = wrapper.findAll('button.category-tab').find(b => /Whole mouth|Boca completa/.test(b.text()))
+    await tab!.trigger('click')
+    await flushPromises()
+
+    const item = wrapper.findAll('button').find(b => b.text().includes('Synthetic checkup') || b.attributes('title')?.includes('Synthetic checkup'))
+    await item!.trigger('click')
+    await flushPromises()
+
+    // Pauses on confirm bar with prefilled catalog price (90.00), does not fire yet.
+    expect(createGlobalTreatment).not.toHaveBeenCalled()
+    const input = wrapper.find(priceInput)
+    expect((input.element as HTMLInputElement).value).toBe('90.00')
+
+    // Confirm without changing -> no `price` key sent.
+    await wrapper.find(confirmGlobal).trigger('click')
+    await flushPromises()
+    expect(createGlobalTreatment).toHaveBeenCalledTimes(1)
+    expect(createGlobalTreatment.mock.calls[0]![1]).not.toHaveProperty('price')
+
+    // Select again, change price to 45 -> sends `price: 45`.
+    await item!.trigger('click')
+    await flushPromises()
+    await input.setValue('45')
+    await flushPromises()
+    await wrapper.find(confirmGlobal).trigger('click')
+    await flushPromises()
+    expect(createGlobalTreatment).toHaveBeenCalledTimes(2)
+    expect(createGlobalTreatment.mock.calls[1]![1]).toMatchObject({
+      catalogItemId: checkup.id,
+      scope: 'global_mouth',
+      performed: true,
+      price: 45
+    })
   })
 })

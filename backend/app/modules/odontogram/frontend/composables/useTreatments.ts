@@ -188,12 +188,16 @@ export function useTreatments() {
   async function performTreatment(
     treatmentId: string,
     notes?: string,
-    options?: { silent?: boolean }
+    options?: { silent?: boolean, price?: number }
   ): Promise<Treatment | null> {
     try {
+      const body: Record<string, unknown> = { notes }
+      if (options?.price !== undefined) {
+        body.price = options.price
+      }
       const response = await api.patch<ApiResponse<Treatment>>(
         `/api/v1/odontogram/treatments/${treatmentId}/perform`,
-        { notes } as Record<string, unknown>,
+        body,
         { errorToast: false }
       )
       const normalized = normalizeTreatment(response.data)
@@ -229,11 +233,15 @@ export function useTreatments() {
    */
   async function createPerformedTreatment(
     patientId: string,
-    payload: TreatmentCreate
+    payload: TreatmentCreate,
+    options?: { price?: number }
   ): Promise<Treatment | null> {
     const created = await createTreatment(patientId, { ...payload, status: 'planned' })
     if (!created) return null
-    const performed = await performTreatment(created.id, undefined, { silent: true })
+    const performed = await performTreatment(created.id, undefined, {
+      silent: true,
+      ...(options?.price !== undefined ? { price: options.price } : {})
+    })
     if (performed) return performed
     toast.add({
       title: t('common.error'),
@@ -254,6 +262,8 @@ export function useTreatments() {
       notes?: string
       /** Record it as done today (see `createPerformedTreatment`). */
       performed?: boolean
+      /** Optional agreed price override when `performed` is true (#1621). */
+      price?: number
     }
   ): Promise<Treatment | null> {
     if (params.scope === 'global_arch' && !params.arch) {
@@ -268,7 +278,11 @@ export function useTreatments() {
       notes: params.notes
     }
     return params.performed
-      ? createPerformedTreatment(patientId, payload)
+      ? createPerformedTreatment(
+          patientId,
+          payload,
+          params.price !== undefined ? { price: params.price } : undefined
+        )
       : createTreatment(patientId, payload)
   }
 

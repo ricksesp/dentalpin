@@ -674,7 +674,9 @@
       "toggleHint": "Saved as performed today and ready to charge. No treatment plan needed.",
       "recorded": "Recorded as performed",
       "collect": "Go to collect",
-      "notMarked": "The treatment was created but could not be marked as performed. Please mark it as performed manually."
+      "notMarked": "The treatment was created but could not be marked as performed. Please mark it as performed manually.",
+      "price": "Price",
+      "confirm": "Record"
     },
     "selectCondition": "Select Condition",
     "readOnly": "View only",

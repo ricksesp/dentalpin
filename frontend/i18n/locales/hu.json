@@ -674,7 +674,9 @@
       "toggleHint": "Ma elvégzettként mentve, és fizettethető. Kezelési terv nem szükséges.",
       "recorded": "Elvégzettként rögzítve",
       "collect": "Tovább a fizetéshez",
-      "notMarked": "A kezelés létrejött, de nem sikerült elvégzettnek jelölni. Jelölje meg kézzel elvégzettként."
+      "notMarked": "A kezelés létrejött, de nem sikerült elvégzettnek jelölni. Jelölje meg kézzel elvégzettként.",
+      "price": "Price",
+      "confirm": "Record"
     },
     "selectCondition": "Válasszon állapotot",
     "readOnly": "Csak megtekintés",

@@ -954,3 +954,297 @@ async def test_performing_a_multi_tooth_treatment_books_its_price_once(
         )
     )
     assert booked == Decimal(total)
+
+
+# ----------------------------------------------------------------------------
+# Price override when recording a treatment as performed (#1621)
+# ----------------------------------------------------------------------------
+
+
+@pytest.mark.asyncio
+async def test_perform_with_price_override_books_agreed_amount(
+    client: AsyncClient, auth_headers: dict, setup: dict, db_session: AsyncSession
+) -> None:
+    """Sending ``price`` on ``PATCH …/perform`` overrides ``price_snapshot`` and
+    books the agreed amount in payments' earned entries + pending charges (#1621)."""
+    from app.core.events import EventType, event_bus
+
+    seen: list[dict] = []
+
+    def spy(data: dict) -> None:
+        seen.append(data)
+
+    event_bus.subscribe(EventType.ODONTOGRAM_TREATMENT_PERFORMED, spy)
+    try:
+        create = await client.post(
+            f"/api/v1/odontogram/patients/{setup['patient_id']}/treatments",
+            headers=auth_headers,
+            json={
+                "catalog_item_id": setup["cleaning_id"],
+                "scope": "global_mouth",
+                "status": "planned",
+            },
+        )
+        assert create.status_code == 201, create.text
+        tid = create.json()["data"]["id"]
+        assert Decimal(create.json()["data"]["price_snapshot"]) == Decimal("60.00")
+
+        r = await client.patch(
+            f"/api/v1/odontogram/treatments/{tid}/perform",
+            headers=auth_headers,
+            json={"price": "45.50"},
+        )
+        assert r.status_code == 200, r.text
+    finally:
+        event_bus.unsubscribe(EventType.ODONTOGRAM_TREATMENT_PERFORMED, spy)
+
+    assert Decimal(r.json()["data"]["price_snapshot"]) == Decimal("45.50")
+    assert len(seen) == 1
+    assert Decimal(seen[0]["unit_price"]) == Decimal("45.50")
+
+    rows = await _earned_rows(db_session, UUID(tid))
+    assert [row.amount for row in rows] == [Decimal("45.50")]
+
+    pending = await client.get(
+        f"/api/v1/payments/patients/{setup['patient_id']}/pending-charges", headers=auth_headers
+    )
+    assert pending.status_code == 200, pending.text
+    assert [Decimal(str(c["amount"])) for c in pending.json()["data"]] == [Decimal("45.50")]
+
+
+@pytest.mark.asyncio
+async def test_perform_with_zero_price_override_books_zero(
+    client: AsyncClient, auth_headers: dict, setup: dict, db_session: AsyncSession
+) -> None:
+    """A courtesy/free override (``price: 0``) is valid and books 0 instead of
+    falling back to the catalog price (#1621)."""
+    create = await client.post(
+        f"/api/v1/odontogram/patients/{setup['patient_id']}/treatments",
+        headers=auth_headers,
+        json={
+            "catalog_item_id": setup["cleaning_id"],
+            "scope": "global_mouth",
+            "status": "planned",
+        },
+    )
+    assert create.status_code == 201, create.text
+    tid = create.json()["data"]["id"]
+
+    r = await client.patch(
+        f"/api/v1/odontogram/treatments/{tid}/perform",
+        headers=auth_headers,
+        json={"price": 0},
+    )
+    assert r.status_code == 200, r.text
+    assert Decimal(r.json()["data"]["price_snapshot"]) == Decimal("0.00")
+
+    rows = await _earned_rows(db_session, UUID(tid))
+    assert [row.amount for row in rows] == [Decimal("0.00")]
+
+
+@pytest.mark.asyncio
+async def test_perform_without_price_keeps_catalog_price(
+    client: AsyncClient, auth_headers: dict, setup: dict, db_session: AsyncSession
+) -> None:
+    """Omitting ``price`` keeps the catalog snapshot computed at creation."""
+    create = await client.post(
+        f"/api/v1/odontogram/patients/{setup['patient_id']}/treatments",
+        headers=auth_headers,
+        json={
+            "catalog_item_id": setup["filling_id"],
+            "tooth_numbers": [16],
+            "surfaces": ["O"],
+            "status": "planned",
+        },
+    )
+    assert create.status_code == 201, create.text
+    tid = create.json()["data"]["id"]
+
+    r = await client.patch(
+        f"/api/v1/odontogram/treatments/{tid}/perform",
+        headers=auth_headers,
+        json={},
+    )
+    assert r.status_code == 200, r.text
+    assert Decimal(r.json()["data"]["price_snapshot"]) == Decimal("80.00")
+    rows = await _earned_rows(db_session, UUID(tid))
+    assert [row.amount for row in rows] == [Decimal("80.00")]
+
+
+@pytest.mark.asyncio
+async def test_perform_negative_price_returns_422(
+    client: AsyncClient, auth_headers: dict, setup: dict
+) -> None:
+    """Negative price overrides are rejected with 422."""
+    create = await client.post(
+        f"/api/v1/odontogram/patients/{setup['patient_id']}/treatments",
+        headers=auth_headers,
+        json={
+            "catalog_item_id": setup["cleaning_id"],
+            "scope": "global_mouth",
+            "status": "planned",
+        },
+    )
+    assert create.status_code == 201, create.text
+    tid = create.json()["data"]["id"]
+
+    r = await client.patch(
+        f"/api/v1/odontogram/treatments/{tid}/perform",
+        headers=auth_headers,
+        json={"price": "-5.00"},
+    )
+    assert r.status_code == 422
+
+
+@pytest.mark.asyncio
+async def test_perform_price_override_without_permission_returns_403(
+    client: AsyncClient,
+    auth_headers: dict,
+    setup: dict,
+    db_session: AsyncSession,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A user with ``odontogram.treatments.write`` but without
+    ``odontogram.treatments.price_override`` gets 403 when sending ``price``,
+    and succeeds when omitting ``price`` (#1621)."""
+    from sqlalchemy import select
+
+    from app.config import settings
+    from app.core.auth.models import Permission, Role, RolePermission, User
+    from app.core.auth.rbac import invalidate_rbac_cache
+    from app.core.auth.seed_rbac import seed_rbac
+    from app.core.auth.service import create_access_token
+
+    monkeypatch.setattr(settings, "RBAC_FROM_DB", True)
+    invalidate_rbac_cache()
+    try:
+        await seed_rbac(db_session)
+        clinic_uuid = UUID(setup["clinic_id"])
+        role = Role(id=uuid4(), clinic_id=clinic_uuid, name="limited_clinician", is_system=False)
+        db_session.add(role)
+        await db_session.flush()
+
+        write_perm = (
+            await db_session.execute(
+                select(Permission).where(Permission.code == "odontogram.treatments.write")
+            )
+        ).scalar_one()
+        db_session.add(RolePermission(id=uuid4(), role_id=role.id, permission_id=write_perm.id))
+
+        staff = User(
+            email=f"limited-{uuid4().hex[:8]}@synthetic.clinic",
+            password_hash="not-a-real-hash",
+            first_name="Synthetic",
+            last_name="Clinician",
+        )
+        db_session.add(staff)
+        await db_session.flush()
+        db_session.add(
+            ClinicMembership(
+                id=uuid4(),
+                user_id=staff.id,
+                clinic_id=clinic_uuid,
+                role="limited_clinician",
+                role_id=role.id,
+            )
+        )
+        await db_session.commit()
+        invalidate_rbac_cache()
+
+        limited_headers = {
+            "Authorization": f"Bearer {create_access_token(staff.id, token_version=staff.token_version)}"
+        }
+
+        create = await client.post(
+            f"/api/v1/odontogram/patients/{setup['patient_id']}/treatments",
+            headers=auth_headers,
+            json={
+                "catalog_item_id": setup["cleaning_id"],
+                "scope": "global_mouth",
+                "status": "planned",
+            },
+        )
+        assert create.status_code == 201, create.text
+        tid = create.json()["data"]["id"]
+
+        denied = await client.patch(
+            f"/api/v1/odontogram/treatments/{tid}/perform",
+            headers=limited_headers,
+            json={"price": "40.00"},
+        )
+        assert denied.status_code == 403
+        assert await _earned_rows(db_session, UUID(tid)) == []
+
+        allowed = await client.patch(
+            f"/api/v1/odontogram/treatments/{tid}/perform",
+            headers=limited_headers,
+            json={},
+        )
+        assert allowed.status_code == 200, allowed.text
+        assert Decimal(allowed.json()["data"]["price_snapshot"]) == Decimal("60.00")
+        assert [row.amount for row in await _earned_rows(db_session, UUID(tid))] == [
+            Decimal("60.00")
+        ]
+    finally:
+        invalidate_rbac_cache()
+
+
+@pytest.mark.asyncio
+async def test_perform_price_override_other_clinic_isolated(
+    client: AsyncClient, auth_headers: dict, setup: dict, db_session: AsyncSession
+) -> None:
+    """A dentist from another clinic cannot perform or override the price of a
+    treatment belonging to this clinic (404, treatment and ledger untouched)."""
+    from app.core.auth.models import User
+    from app.core.auth.service import create_access_token
+
+    create = await client.post(
+        f"/api/v1/odontogram/patients/{setup['patient_id']}/treatments",
+        headers=auth_headers,
+        json={
+            "catalog_item_id": setup["cleaning_id"],
+            "scope": "global_mouth",
+            "status": "planned",
+        },
+    )
+    assert create.status_code == 201, create.text
+    tid = create.json()["data"]["id"]
+
+    other_clinic = Clinic(
+        id=uuid4(),
+        name="Other Synthetic Clinic",
+        tax_id="B88888888",
+        address={"street": "other", "city": "city"},
+        settings={"slot_duration_min": 15},
+    )
+    other_user = User(
+        email=f"other-{uuid4().hex[:8]}@synthetic.clinic",
+        password_hash="not-a-real-hash",
+        first_name="Other",
+        last_name="Dentist",
+    )
+    db_session.add_all([other_clinic, other_user])
+    await db_session.flush()
+    db_session.add(
+        ClinicMembership(
+            id=uuid4(), user_id=other_user.id, clinic_id=other_clinic.id, role="dentist"
+        )
+    )
+    await db_session.commit()
+
+    other_headers = {
+        "Authorization": f"Bearer {create_access_token(other_user.id, token_version=other_user.token_version)}"
+    }
+
+    r = await client.patch(
+        f"/api/v1/odontogram/treatments/{tid}/perform",
+        headers=other_headers,
+        json={"price": "1.00"},
+    )
+    assert r.status_code == 404
+    assert await _earned_rows(db_session, UUID(tid)) == []
+
+    check = await client.get(f"/api/v1/odontogram/treatments/{tid}", headers=auth_headers)
+    assert check.status_code == 200
+    assert check.json()["data"]["status"] == "planned"
+    assert Decimal(check.json()["data"]["price_snapshot"]) == Decimal("60.00")

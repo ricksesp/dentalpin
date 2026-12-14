@@ -674,7 +674,9 @@
       "toggleHint": "Se guarda como realizado hoy y queda listo para cobrar. No hace falta un plan de tratamiento.",
       "recorded": "Registrado como realizado",
       "collect": "Ir a cobrar",
-      "notMarked": "El tratamiento se creó pero no se pudo marcar como realizado. Márcalo como realizado manualmente."
+      "notMarked": "El tratamiento se creó pero no se pudo marcar como realizado. Márcalo como realizado manualmente.",
+      "price": "Precio",
+      "confirm": "Registrar"
     },
     "selectCondition": "Seleccionar Condición",
     "readOnly": "Solo lectura",

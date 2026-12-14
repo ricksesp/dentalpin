@@ -674,7 +674,9 @@
       "toggleHint": "Zapisane jako wykonane dzisiaj i gotowe do rozliczenia. Plan leczenia nie jest wymagany.",
       "recorded": "Zapisano jako wykonane",
       "collect": "Przejdź do płatności",
-      "notMarked": "Zabieg został utworzony, ale nie udało się oznaczyć go jako wykonanego. Oznacz go ręcznie jako wykonany."
+      "notMarked": "Zabieg został utworzony, ale nie udało się oznaczyć go jako wykonanego. Oznacz go ręcznie jako wykonany.",
+      "price": "Price",
+      "confirm": "Record"
     },
     "selectCondition": "Wybierz rozpoznanie",
     "readOnly": "Tylko podgląd",

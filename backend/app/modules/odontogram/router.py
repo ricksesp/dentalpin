@@ -8,6 +8,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.auth.dependencies import ClinicContext, get_clinic_context, require_permission
+from app.core.auth.rbac import has_permission_for
 from app.core.patient_access import RecordPatientAccess
 from app.core.schemas import ApiResponse, PaginatedApiResponse
 from app.database import get_db
@@ -460,6 +461,13 @@ async def perform_treatment(
     _: Annotated[None, Depends(require_permission("odontogram.treatments.write"))],
     db: Annotated[AsyncSession, Depends(get_db)],
 ) -> ApiResponse[TreatmentResponse]:
+    if data.price is not None and not await has_permission_for(
+        db, ctx.clinic_id, ctx.role, "odontogram.treatments.price_override"
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Permission denied: odontogram.treatments.price_override",
+        )
     try:
         treatment = await TreatmentService.perform(
             db=db,
@@ -467,6 +475,7 @@ async def perform_treatment(
             treatment_id=treatment_id,
             user_id=ctx.user_id,
             notes=data.notes,
+            price=data.price,
         )
     except TreatmentAlreadyPerformedError as exc:
         raise HTTPException(status_code=409, detail=str(exc)) from exc

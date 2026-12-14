@@ -75,4 +75,19 @@ describe('useTreatments.createPerformedTreatment', () => {
     await createGlobalTreatment('p1', { catalogItemId: 'c1', scope: 'global_mouth' })
     expect(patch).not.toHaveBeenCalled()
   })
+
+  it('sends price on perform only when an override is provided (#1621)', async () => {
+    post.mockResolvedValue({ data: row('planned') })
+    patch.mockResolvedValue({ data: row('performed') })
+    const { createPerformedTreatment, createGlobalTreatment } = useTreatments()
+
+    await createPerformedTreatment('p1', { scope: 'tooth', tooth_numbers: [16], status: 'planned' })
+    expect(patch.mock.calls[0]![1]).not.toHaveProperty('price')
+
+    await createPerformedTreatment('p1', { scope: 'tooth', tooth_numbers: [16], status: 'planned' }, { price: 45.5 })
+    expect(patch.mock.calls[1]![1]).toMatchObject({ price: 45.5 })
+
+    await createGlobalTreatment('p1', { catalogItemId: 'c1', scope: 'global_mouth', performed: true, price: 0 })
+    expect(patch.mock.calls[2]![1]).toMatchObject({ price: 0 })
+  })
 })

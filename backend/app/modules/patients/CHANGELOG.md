@@ -1,6 +1,7 @@
 # Changelog — patients module
 
 ## Unreleased
+- fix(#1621): keep `route.query.tab` in sync when switching tabs manually on the patient detail page (`patients/[id].vue`), so deep-links back to another tab (such as `?tab=administration&adminMode=payments` from the odontogram performed toast or header CTA) always switch tabs even after a prior visit to that tab.
 - fix(#1576): Keep document options readable when the patient has no document type selected. Align the adjacent gender selector with its field.
 
 - refactor(#1553): the search clause (term by term, phone on digits) moved to `app.core.list_query.search_condition`, shared with leads; no behaviour change.
