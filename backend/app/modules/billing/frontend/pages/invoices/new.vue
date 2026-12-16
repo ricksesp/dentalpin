@@ -48,8 +48,20 @@ function handleItemAdded(item: InvoiceItemCreate) {
   })
 }
 
-// Load VAT types
+// Load VAT types and preselect patient when opened with ?patient_id=
 onMounted(async () => {
+  // Preselect the patient the page was opened for (`?patient_id=`, e.g. from the
+  // patient card). Best effort: on failure the selector stays empty, and a
+  // patient the user picked meanwhile is never overwritten.
+  const initialPatientId = typeof route.query.patient_id === 'string' ? route.query.patient_id : ''
+  if (initialPatientId) {
+    api.get<{ data: Patient }>(`/api/v1/patients/${encodeURIComponent(initialPatientId)}`, { errorToast: false })
+      .then((response) => {
+        if (!selectedPatient.value && response?.data) handlePatientSelect(response.data)
+      })
+      .catch(() => {})
+  }
+
   try {
     if (!currentClinic.value) await fetchClinic()
     form.value.payment_term_days = defaultPaymentTermDays.value

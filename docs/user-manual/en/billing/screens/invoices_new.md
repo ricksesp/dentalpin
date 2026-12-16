@@ -13,7 +13,7 @@ related_permissions:
 related_paths:
   - backend/app/modules/billing/frontend/pages/invoices/new.vue
   - backend/app/modules/billing/router.py
-last_verified_commit: 0a9b7300
+last_verified_commit: 9076f9b4
 ---
 
 # New invoice
@@ -50,8 +50,9 @@ entry errors.
 
 > Requires `billing.write`.
 
-1. Pick the patient. If the badge says billing data is missing,
-   complete it on the patient card first (link under the selector).
+1. Pick the patient (already preselected when opened from the patient
+   card). If the badge says billing data is missing, complete it on
+   the patient card first (link under the selector).
 2. Add lines: catalog item, quantity, discount, VAT.
 3. Review totals (subtotal, discount, VAT, total). Each line's
    discount comes off before VAT, so the row totals and the summary

@@ -13,7 +13,7 @@ related_permissions:
 related_paths:
   - backend/app/modules/billing/frontend/pages/invoices/new.vue
   - backend/app/modules/billing/router.py
-last_verified_commit: 0a9b7300
+last_verified_commit: 9076f9b4
 ---
 
 # Nueva factura
@@ -50,8 +50,9 @@ Para facturar a partir de un presupuesto aceptado usa la
 
 > Requiere `billing.write`.
 
-1. Selecciona paciente. Si la etiqueta indica que faltan datos de
-   facturación, complétalos en la ficha del paciente (enlace bajo el
+1. Selecciona paciente (ya viene preseleccionado si abres la pantalla
+   desde la ficha del paciente). Si la etiqueta indica que faltan datos
+   de facturación, complétalos en la ficha del paciente (enlace bajo el
    selector).
 2. Añade líneas: ítem del catálogo, cantidad, descuento, IVA.
 3. Revisa totales (subtotal, descuento, IVA, total). El descuento

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- fix(#1631): "New invoice" opened from the patient card preselects that patient (`?patient_id=`) instead of starting with an empty selector, updating `form.patient_id` and the billing-data status hint. If the patient can't be loaded the selector stays empty with no toast, and a patient picked meanwhile is kept.
+
 - fix(#1622): an invoice's billing address falls back to the patient's own address when the patient has no billing address, like the name, tax id and email already do; invoices for patients who only filled in their personal address printed no recipient address.
 
 - fix(#1563): a quote line invoiced in parts adds up to the quote. `create_from_budget` gives the part that invoices the line's last remaining units what is left of the line's discount (quote discount less the discount on its live invoices, credit notes netted, voided/deleted ones ignored) instead of a fresh prorated share; three 1-unit invoices of 3 x 100 with 10 off summed 290.01 against a 290.00 quote. A percentage-only line discount switches to absolute on that part only when the percentage would not land on the remainder.
