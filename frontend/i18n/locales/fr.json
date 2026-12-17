@@ -2265,7 +2265,12 @@
       "surfaces": "Surfaces",
       "notes": "Notes",
       "notesPlaceholder": "Notes sur ce traitement...",
-      "managedByPlan": "Les lignes de ce devis sont gérées depuis le plan de traitement {plan}."
+      "managedByPlan": "Les lignes de ce devis sont gérées depuis le plan de traitement {plan}.",
+      "noDiscount": "No discount",
+      "unitPriceMin": "Unit price cannot be negative",
+      "discountNegative": "Discount cannot be negative",
+      "discountPercentageMax": "Percentage discount cannot exceed 100%",
+      "discountAmountMax": "Discount cannot exceed the line amount ({max})"
     },
     "signature": {
       "title": "Signature numérique",

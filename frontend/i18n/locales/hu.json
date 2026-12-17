@@ -2265,7 +2265,12 @@
       "surfaces": "Felszínek",
       "notes": "Megjegyzések",
       "notesPlaceholder": "Megjegyzések ehhez a kezeléshez...",
-      "managedByPlan": "Ennek az árajánlatnak a tételeit a(z) {plan} kezelési terv kezeli."
+      "managedByPlan": "Ennek az árajánlatnak a tételeit a(z) {plan} kezelési terv kezeli.",
+      "noDiscount": "No discount",
+      "unitPriceMin": "Unit price cannot be negative",
+      "discountNegative": "Discount cannot be negative",
+      "discountPercentageMax": "Percentage discount cannot exceed 100%",
+      "discountAmountMax": "Discount cannot exceed the line amount ({max})"
     },
     "signature": {
       "title": "Digitális aláírás",

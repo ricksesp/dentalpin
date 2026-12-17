@@ -2265,7 +2265,12 @@
       "surfaces": "Superficies",
       "notes": "Notas",
       "notesPlaceholder": "Observaciones sobre este tratamiento...",
-      "managedByPlan": "Las líneas de este presupuesto se gestionan desde el plan de tratamiento {plan}."
+      "managedByPlan": "Las líneas de este presupuesto se gestionan desde el plan de tratamiento {plan}.",
+      "noDiscount": "Sin descuento",
+      "unitPriceMin": "El precio unitario no puede ser negativo",
+      "discountNegative": "El descuento no puede ser negativo",
+      "discountPercentageMax": "El porcentaje de descuento no puede superar el 100 %",
+      "discountAmountMax": "El descuento no puede superar el importe de la línea ({max})"
     },
     "signature": {
       "title": "Firma digital",

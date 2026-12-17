@@ -2265,7 +2265,12 @@
       "surfaces": "பரப்புகள்",
       "notes": "குறிப்புகள்",
       "notesPlaceholder": "இந்த சிகிச்சை பற்றிய குறிப்புகள்...",
-      "managedByPlan": "இந்த மதிப்பீட்டின் வரிகள் சிகிச்சைத் திட்டம் {plan} இலிருந்து நிர்வகிக்கப்படுகின்றன."
+      "managedByPlan": "இந்த மதிப்பீட்டின் வரிகள் சிகிச்சைத் திட்டம் {plan} இலிருந்து நிர்வகிக்கப்படுகின்றன.",
+      "noDiscount": "No discount",
+      "unitPriceMin": "Unit price cannot be negative",
+      "discountNegative": "Discount cannot be negative",
+      "discountPercentageMax": "Percentage discount cannot exceed 100%",
+      "discountAmountMax": "Discount cannot exceed the line amount ({max})"
     },
     "signature": {
       "title": "டிஜிட்டல் கையொப்பம்",

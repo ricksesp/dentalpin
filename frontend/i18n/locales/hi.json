@@ -2275,7 +2275,12 @@
       "surfaces": "सतहें",
       "notes": "टिप्पणियाँ",
       "notesPlaceholder": "इस उपचार के बारे में टिप्पणियाँ...",
-      "managedByPlan": "इस उपचार अनुमान की पंक्तियाँ उपचार योजना {plan} से प्रबंधित होती हैं।"
+      "managedByPlan": "इस उपचार अनुमान की पंक्तियाँ उपचार योजना {plan} से प्रबंधित होती हैं।",
+      "noDiscount": "No discount",
+      "unitPriceMin": "Unit price cannot be negative",
+      "discountNegative": "Discount cannot be negative",
+      "discountPercentageMax": "Percentage discount cannot exceed 100%",
+      "discountAmountMax": "Discount cannot exceed the line amount ({max})"
     },
     "signature": {
       "title": "डिजिटल हस्ताक्षर",

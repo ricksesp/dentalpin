@@ -36,8 +36,9 @@ related_permissions:
   - budget.accept_in_clinic
 related_paths:
   - backend/app/modules/budget/frontend/pages/budgets/[id].vue
+  - backend/app/modules/budget/frontend/components/budget/BudgetItemEditModal.vue
   - backend/app/modules/budget/router.py
-last_verified_commit: 6a1154a2
+last_verified_commit: 9835c646
 ---
 
 # Budget detail
@@ -84,9 +85,13 @@ signed, invoiced, or renegotiated.
 > removed **from the plan**, which mirrors them onto the quote. You can
 > still edit a line's price, discount or VAT.
 
-1. Click **Edit** on a line or **Add item** below the table.
-2. Change catalog item, tooth, surfaces, quantity, discount, or
-   VAT. Totals recompute on save.
+1. Click the **pencil** (edit) action on a line to adjust its unit
+   price (≥ 0), line discount (none, amount up to the line subtotal,
+   or percentage up to 100 %), and notes — with a live **Line total**
+   preview — or click **Add treatment** in the section header on
+   standalone quotes.
+2. Saving updates the line via `PUT /api/v1/budget/budgets/{budget_id}/items/{item_id}`
+   and refreshes the quote and totals.
    When adding an item, the **Line total** in the dialog is the amount
    the line will show: the catalog item's VAT included, and an absolute
    discount never takes it below zero (the global discount comes later).

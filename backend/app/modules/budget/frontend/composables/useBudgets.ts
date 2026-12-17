@@ -214,7 +214,8 @@ export function useBudgets() {
   ): Promise<BudgetItem> {
     const response = await api.put<ApiResponse<BudgetItem>>(
       `/api/v1/budget/budgets/${budgetId}/items/${itemId}`,
-      data
+      data,
+      { errorToast: false }
     )
 
     // Refetch current budget to get updated totals

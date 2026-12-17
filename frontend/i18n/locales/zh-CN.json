@@ -2275,7 +2275,12 @@
       "surfaces": "牙面",
       "notes": "备注",
       "notesPlaceholder": "关于此治疗的备注...",
-      "managedByPlan": "此报价单的项目由治疗计划 {plan} 管理。"
+      "managedByPlan": "此报价单的项目由治疗计划 {plan} 管理。",
+      "noDiscount": "No discount",
+      "unitPriceMin": "Unit price cannot be negative",
+      "discountNegative": "Discount cannot be negative",
+      "discountPercentageMax": "Percentage discount cannot exceed 100%",
+      "discountAmountMax": "Discount cannot exceed the line amount ({max})"
     },
     "signature": {
       "title": "电子签名",

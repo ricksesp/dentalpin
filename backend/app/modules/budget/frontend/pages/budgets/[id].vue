@@ -10,6 +10,7 @@ import type { InfoItem } from '~~/app/components/shared/EntityInfoCard.vue'
 import { errorMessage } from '~~/app/utils/error'
 import PublicBudgetLinkCard from '../../components/budget/PublicBudgetLinkCard.vue'
 import BudgetSignatureCard from '../../components/budget/BudgetSignatureCard.vue'
+import BudgetItemEditModal from '../../components/budget/BudgetItemEditModal.vue'
 import { parseDateOnly } from '~~/app/utils/wallClock'
 import { intlLocale } from '~~/app/utils/intlLocale'
 
@@ -111,6 +112,8 @@ onMounted(() => {
 
 // Modal states
 const isAddItemModalOpen = ref(false)
+const isEditItemModalOpen = ref(false)
+const editingItem = ref<DeepReadonly<BudgetItem> | null>(null)
 const isSignatureModalOpen = ref(false)
 const isSendModalOpen = ref(false)
 const isShareLinkModalOpen = ref(false)
@@ -210,6 +213,17 @@ async function saveEdits() {
 // Item management
 function handleItemAdded() {
   isAddItemModalOpen.value = false
+  loadBudget()
+}
+
+function openEditItemModal(item: DeepReadonly<BudgetItem>) {
+  editingItem.value = item
+  isEditItemModalOpen.value = true
+}
+
+function handleItemUpdated() {
+  isEditItemModalOpen.value = false
+  editingItem.value = null
   loadBudget()
 }
 
@@ -882,15 +896,29 @@ function getItemName(item: DeepReadonly<BudgetItem>): string {
                       >{{ formatMoney(item.line_total) }}</s>{{ formatMoney(item.net_line_total) }}
                     </p>
                   </div>
-                  <UButton
-                    v-if="canEdit(currentBudget) && can(PERMISSIONS.budget.write) && !currentBudget.treatment_plan"
-                    variant="ghost"
-                    color="error"
-                    icon="i-lucide-trash-2"
-                    :aria-label="t('common.delete')"
-                    size="sm"
-                    @click="handleRemoveItem(item)"
-                  />
+                  <div
+                    v-if="canEdit(currentBudget) && can(PERMISSIONS.budget.write)"
+                    class="flex items-center gap-1 shrink-0"
+                  >
+                    <UButton
+                      variant="ghost"
+                      color="neutral"
+                      icon="i-lucide-pencil"
+                      :aria-label="t('budget.items.edit')"
+                      :data-testid="`edit-budget-item-${item.id}`"
+                      size="sm"
+                      @click="openEditItemModal(item)"
+                    />
+                    <UButton
+                      v-if="!currentBudget.treatment_plan"
+                      variant="ghost"
+                      color="error"
+                      icon="i-lucide-trash-2"
+                      :aria-label="t('common.delete')"
+                      size="sm"
+                      @click="handleRemoveItem(item)"
+                    />
+                  </div>
                 </div>
               </div>
 
@@ -927,6 +955,14 @@ function getItemName(item: DeepReadonly<BudgetItem>): string {
       v-model:open="isAddItemModalOpen"
       :budget-id="budgetId"
       @added="handleItemAdded"
+    />
+
+    <!-- Edit Item Modal -->
+    <BudgetItemEditModal
+      v-model:open="isEditItemModalOpen"
+      :budget-id="budgetId"
+      :item="editingItem"
+      @updated="handleItemUpdated"
     />
 
     <!-- Send Modal -->

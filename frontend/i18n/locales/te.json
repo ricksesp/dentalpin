@@ -2275,7 +2275,12 @@
       "surfaces": "ఉపరితలాలు",
       "notes": "గమనికలు",
       "notesPlaceholder": "ఈ చికిత్స గురించి గమనికలు...",
-      "managedByPlan": "ఈ అంచనా లైన్లు చికిత్స ప్రణాళిక {plan} నుండి నిర్వహించబడతాయి."
+      "managedByPlan": "ఈ అంచనా లైన్లు చికిత్స ప్రణాళిక {plan} నుండి నిర్వహించబడతాయి.",
+      "noDiscount": "No discount",
+      "unitPriceMin": "Unit price cannot be negative",
+      "discountNegative": "Discount cannot be negative",
+      "discountPercentageMax": "Percentage discount cannot exceed 100%",
+      "discountAmountMax": "Discount cannot exceed the line amount ({max})"
     },
     "signature": {
       "title": "డిజిటల్ సంతకం",

@@ -2265,7 +2265,12 @@
       "surfaces": "Faces",
       "notes": "Notas",
       "notesPlaceholder": "Notas sobre este tratamento...",
-      "managedByPlan": "As linhas deste orçamento são geridas a partir do plano de tratamento {plan}."
+      "managedByPlan": "As linhas deste orçamento são geridas a partir do plano de tratamento {plan}.",
+      "noDiscount": "No discount",
+      "unitPriceMin": "Unit price cannot be negative",
+      "discountNegative": "Discount cannot be negative",
+      "discountPercentageMax": "Percentage discount cannot exceed 100%",
+      "discountAmountMax": "Discount cannot exceed the line amount ({max})"
     },
     "signature": {
       "title": "Assinatura digital",

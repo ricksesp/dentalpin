@@ -36,8 +36,9 @@ related_permissions:
   - budget.accept_in_clinic
 related_paths:
   - backend/app/modules/budget/frontend/pages/budgets/[id].vue
+  - backend/app/modules/budget/frontend/components/budget/BudgetItemEditModal.vue
   - backend/app/modules/budget/router.py
-last_verified_commit: 6a1154a2
+last_verified_commit: 9835c646
 ---
 
 # Detalle del presupuesto
@@ -88,10 +89,13 @@ Desde aquí se mueve el presupuesto por todo su flujo
 > quitan tratamientos **desde el plan**, que las refleja en el
 > presupuesto. Sí puedes editar precio, descuento o IVA de una línea.
 
-1. Pulsa **Editar** sobre la línea o **Añadir ítem** abajo de la
-   tabla.
-2. Cambia ítem del catálogo, diente, superficies, cantidad,
-   descuento o IVA. Los totales se recalculan al guardar.
+1. Pulsa el icono de **lápiz** (editar) sobre una línea para ajustar
+   su precio unitario (≥ 0), descuento de línea (sin descuento, importe
+   hasta el subtotal de la línea o porcentaje hasta el 100 %) y notas —
+   con vista previa en directo de **Total línea** — o pulsa **Añadir
+   tratamiento** en la cabecera en presupuestos sueltos.
+2. Al guardar se actualiza la línea mediante `PUT /api/v1/budget/budgets/{budget_id}/items/{item_id}`
+   y se recalculan los totales del presupuesto.
    Al añadir un ítem, el **Total línea** del diálogo es el importe
    que mostrará la línea: con el IVA del ítem del catálogo incluido, y un
    descuento absoluto nunca lo deja por debajo de cero (el descuento

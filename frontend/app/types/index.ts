@@ -945,12 +945,13 @@ export interface BudgetItemCreate {
 export interface BudgetItemUpdate {
   quantity?: number
   unit_price?: number
-  discount_type?: DiscountType
-  discount_value?: number
-  tooth_number?: number
-  surfaces?: string[]
+  // null clears the stored value; omitting the key leaves it untouched.
+  discount_type?: DiscountType | null
+  discount_value?: number | null
+  tooth_number?: number | null
+  surfaces?: string[] | null
   display_order?: number
-  notes?: string
+  notes?: string | null
 }
 
 // Budget Signature
