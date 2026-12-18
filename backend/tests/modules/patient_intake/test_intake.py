@@ -524,3 +524,112 @@ async def test_intake_consent_is_managed_so_staff_cannot_override_it(
     )
     assert response.status_code == 409
     assert response.json()["message"] == "Consent for this patient is managed by verified evidence"
+
+
+async def test_issuing_intake_preserves_channels_opt_in_timestamps_pending_messages_and_manual_optout(
+    db_session, test_clinic, test_patient, desk
+):
+    db = db_session
+    clinic_id, patient_id, user_id = test_clinic.id, test_patient.id, desk.user_id
+    opt_in_at = datetime.now(UTC) - timedelta(days=2)
+
+    prefs = await NotificationService.get_or_create_patient_preferences(
+        db, clinic_id, patient_id, commit=False
+    )
+    prefs.email_enabled = True
+    prefs.sms_enabled = True
+    prefs.whatsapp_enabled = True
+    prefs.sms_opt_in_at = opt_in_at
+    prefs.whatsapp_opt_in_at = opt_in_at
+    await db.flush()
+
+    pending = [
+        message(clinic_id, patient_id, "email", "appointment_reminder", "queued"),
+        message(clinic_id, patient_id, "sms", "appointment_reminder", "failed"),
+        message(clinic_id, patient_id, "whatsapp", "appointment_reminder", "awaiting_manual"),
+    ]
+    db.add_all(pending)
+    await db.flush()
+
+    await issue(db, test_clinic, test_patient, user_id)
+    await db.flush()
+    await db.refresh(prefs)
+    for row in pending:
+        await db.refresh(row)
+
+    assert not NotificationService.opted_out_of_type(prefs, "appointment_reminder")
+    assert prefs.preferences.get("appointment_reminder") is not False
+    assert prefs.email_enabled is True
+    assert prefs.sms_enabled is True
+    assert prefs.whatsapp_enabled is True
+    assert prefs.sms_opt_in_at == opt_in_at
+    assert prefs.whatsapp_opt_in_at == opt_in_at
+    assert [row.status for row in pending] == ["queued", "failed", "awaiting_manual"]
+
+    # Manual opt-out recorded by reception survives issuing a new intake form.
+    await NotificationService.update_patient_preferences(
+        db,
+        clinic_id,
+        patient_id,
+        {"preferences": {"appointment_reminder": False}, "email_enabled": False},
+    )
+    form = await service.publish_form(db, clinic_id, user_id, definition(version=2))
+    await service.issue(db, test_clinic, patient_id, form.id, user_id, None)
+    await db.flush()
+    prefs = await NotificationService.get_patient_preferences(db, clinic_id, patient_id)
+    assert prefs is not None
+    assert prefs.preferences["appointment_reminder"] is False
+    assert NotificationService.opted_out_of_type(prefs, "appointment_reminder")
+    assert prefs.email_enabled is False
+
+
+async def test_signed_intake_reminder_choice_and_withdrawal_update_preferences(
+    db_session, test_clinic, test_patient, desk
+):
+    db = db_session
+    clinic_id, patient_id, user_id = test_clinic.id, test_patient.id, desk.user_id
+
+    # 1. Signed with appointment_reminder checked -> True.
+    intake_yes = await signed(
+        db, test_clinic, test_patient, user_id, email=True, appointment_reminder=True
+    )
+    await service.review_admin(
+        db,
+        clinic_id,
+        intake_yes.id,
+        user_id,
+        AdministrativeReview(fields={"email"}, apply_choices=True, verified_channels={"email"}),
+    )
+    prefs = await NotificationService.get_patient_preferences(db, clinic_id, patient_id)
+    assert prefs is not None
+    assert prefs.preferences["appointment_reminder"] is True
+    assert not NotificationService.opted_out_of_type(prefs, "appointment_reminder")
+
+    # 2. Withdraw appointment_reminder -> False.
+    await service.withdraw(db, clinic_id, patient_id, user_id, "appointment_reminder")
+    prefs = await NotificationService.get_patient_preferences(db, clinic_id, patient_id)
+    assert prefs is not None
+    assert prefs.preferences["appointment_reminder"] is False
+    assert NotificationService.opted_out_of_type(prefs, "appointment_reminder")
+
+    # 3. New signed intake without appointment_reminder checked -> stays False.
+    form = await service.get_form(db, clinic_id, intake_yes.form_id)
+    intake_no = await service.issue(db, test_clinic, patient_id, form.id, user_id, None)
+    await service.record_signed_submission(
+        db,
+        clinic_id,
+        intake_no.id,
+        signed_answers(email=True, appointment_reminder=False),
+        datetime.now(UTC),
+    )
+    await service.review_admin(
+        db,
+        clinic_id,
+        intake_no.id,
+        user_id,
+        AdministrativeReview(fields={"email"}, apply_choices=True, verified_channels={"email"}),
+    )
+    prefs = await NotificationService.get_patient_preferences(db, clinic_id, patient_id)
+    assert prefs is not None
+    assert prefs.preferences["appointment_reminder"] is False
+    assert NotificationService.opted_out_of_type(prefs, "appointment_reminder")

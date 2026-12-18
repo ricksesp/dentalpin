@@ -80,3 +80,30 @@ async def test_unmanaged_patient_keeps_the_legacy_preference_behaviour(
         headers=auth_headers,
     )
     assert response.status_code == 200
+
+
+@pytest.mark.asyncio
+async def test_set_verified_consents_applies_signed_reminder_choices_and_withdrawal(
+    db_session, test_patient
+):
+    binding = NotificationService.contact_binding(test_patient, test_patient.email)
+
+    # Signed with appointment_reminder checked -> explicit True.
+    prefs = await _enroll(db_session, test_patient, email=binding, appointment_reminder=True)
+    assert prefs.preferences["appointment_reminder"] is True
+    assert not NotificationService.opted_out_of_type(prefs, "appointment_reminder")
+
+    # Withdrawal of appointment_reminder -> explicit False.
+    prefs = await _enroll(db_session, test_patient, email=binding)
+    assert prefs.preferences["appointment_reminder"] is False
+    assert NotificationService.opted_out_of_type(prefs, "appointment_reminder")
+
+
+@pytest.mark.asyncio
+async def test_set_verified_consents_signed_without_reminder_marks_opt_out(
+    db_session, test_patient
+):
+    binding = NotificationService.contact_binding(test_patient, test_patient.email)
+    prefs = await _enroll(db_session, test_patient, email=binding)
+    assert prefs.preferences["appointment_reminder"] is False
+    assert NotificationService.opted_out_of_type(prefs, "appointment_reminder")
