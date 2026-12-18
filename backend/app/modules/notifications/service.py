@@ -32,6 +32,21 @@ from .models import (
 # project's primary user base (Spain).
 DEFAULT_COMMUNICATION_LOCALE = "es"
 
+# Purely organizational appointment notices (date, time, how to cancel; no
+# clinical data). When a clinic enables ``care_without_consent``, these types
+# bypass signed verified-consent and WhatsApp opt-in gates while still
+# honouring explicit patient opt-outs (do_not_contact, per-type, per-channel).
+CARE_NOTIFICATION_TYPES: tuple[str, ...] = (
+    "appointment_confirmation",
+    "appointment_reminder",
+    "appointment_cancelled",
+)
+
+
+def is_care_type(notification_type: str) -> bool:
+    """Return True when ``notification_type`` is an organizational care notice."""
+    return notification_type in CARE_NOTIFICATION_TYPES
+
 
 async def resolve_clinic_communication_locale(
     db: AsyncSession,
@@ -430,19 +445,23 @@ class NotificationService:
         patient,
         channel: str,
         notification_type: str,
+        *,
+        care_without_consent: bool = False,
     ) -> bool:
         if prefs is None or prefs.verified_consents is None:
             return True
         if patient is None or patient.status != "active":
             return False
+        if channel not in ("email", "sms", "whatsapp"):
+            return False
+        address = patient.email if channel == "email" else patient.phone
+        if care_without_consent and is_care_type(notification_type):
+            return bool(address)
         projection = prefs.verified_consents
         # Only appointment reminders are gated by a purpose for now; widening
         # the purpose vocabulary is the scope of #917.
         if notification_type == "appointment_reminder" and not projection.get(notification_type):
             return False
-        if channel not in ("email", "sms", "whatsapp"):
-            return False
-        address = patient.email if channel == "email" else patient.phone
         return bool(
             address
             and projection.get(channel) == NotificationService.contact_binding(patient, address)
@@ -578,7 +597,7 @@ class NotificationService:
             return settings
 
         # Create default settings
-        settings = ClinicNotificationSettings(clinic_id=clinic_id)
+        settings = ClinicNotificationSettings(clinic_id=clinic_id, care_without_consent=False)
         db.add(settings)
         await db.commit()
         await db.refresh(settings)
@@ -615,6 +634,7 @@ class NotificationService:
             "fallback_enabled",
             "manual_channels",
             "sms_daily_limit",
+            "care_without_consent",
         ):
             if data.get(field) is not None:
                 setattr(settings, field, data[field])
