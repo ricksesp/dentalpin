@@ -30,6 +30,9 @@ from .schemas import (
     ConfirmOut,
     LogoInput,
     LogoState,
+    ManageChangeInput,
+    ManageMeta,
+    ManageTokenInput,
     MessageOut,
     PatientSuggestion,
     PublicConfig,
@@ -179,6 +182,39 @@ async def confirm(
 ) -> ApiResponse[ConfirmOut]:
     await consume_rate("confirm-ip", _client(request), 120)
     return ApiResponse(data=ConfirmOut(**await BookingService.confirm(db, clinic_id, data.token)))
+
+
+@router.post("/public/{clinic_id}/appointment/meta", response_model=ApiResponse[ManageMeta])
+@limiter.limit("30/minute")
+async def manage_meta(
+    request: Request, clinic_id: UUID, data: ManageTokenInput, db: DB
+) -> ApiResponse[ManageMeta]:
+    await consume_rate("manage-ip", _client(request), 120)
+    return ApiResponse(
+        data=ManageMeta(**await BookingService.manage_meta(db, clinic_id, data.token))
+    )
+
+
+@router.post("/public/{clinic_id}/appointment/cancel", response_model=ApiResponse[StatusOut])
+@limiter.limit("10/minute")
+async def manage_cancel(
+    request: Request, clinic_id: UUID, data: ManageTokenInput, db: DB
+) -> ApiResponse[StatusOut]:
+    await consume_rate("manage-ip", _client(request), 120)
+    await consume_rate("manage-token", f"{clinic_id}:{data.token[-24:]}", 5)
+    return ApiResponse(
+        data=StatusOut(**await BookingService.manage_cancel(db, clinic_id, data.token))
+    )
+
+
+@router.post("/public/{clinic_id}/appointment/change", response_model=ApiResponse[ConfirmOut])
+@limiter.limit("10/minute")
+async def manage_change(
+    request: Request, clinic_id: UUID, data: ManageChangeInput, db: DB
+) -> ApiResponse[ConfirmOut]:
+    await consume_rate("manage-ip", _client(request), 120)
+    await consume_rate("manage-token", f"{clinic_id}:{data.token[-24:]}", 5)
+    return ApiResponse(data=ConfirmOut(**await BookingService.manage_change(db, clinic_id, data)))
 
 
 @router.get("/requests/count", response_model=ApiResponse[int])

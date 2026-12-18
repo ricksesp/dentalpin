@@ -1,6 +1,7 @@
 # Changelog — notifications module
 
 ## Unreleased
+- feat(#1727): optional `appointment_cancel_url` and `appointment_change_url` variables (email only, never WhatsApp) for appointment confirmation and reminder, built at delivery through the `online_booking` module when active (`manage_links.py`); system templates in all locales show the buttons only when present.
 
 - feat(#1724): let clinics opt into patient calendar files and Google Calendar links in appointment email, including cancellation files.
 - fix(#1209): the `budget_sent` email names each treatment in the language it is sent in (patient preference, else clinic language), as the quote PDF does, instead of always in Spanish. `budget_treatments_context` takes the message `locale` and `core.i18n_names.catalog_name` an optional `locale` that wins over the shared order (then its base language); without one the order is unchanged.
