@@ -3670,8 +3670,18 @@
     "addRate": "Neuer Prozentsatz",
     "correctRate": "Korrigieren",
     "effectiveFrom": "Gültig ab",
-    "correctRateWarning": "Die Korrektur betrifft Leistungen ab {date} bis zur nächsten Änderung.",
+    "correctRateWarning": "„Korrigieren“ ist nur für Tippfehler gedacht: Es betrifft Leistungen ab dem {date} bis zur nächsten Änderung.",
     "duplicateRate": "Für dieses Datum ist bereits ein Prozentsatz hinterlegt. Korrigieren Sie bei einem Fehler den bestehenden Eintrag.",
-    "includePatientName": "Patientennamen in die CSV-Datei aufnehmen"
+    "includePatientName": "Patientennamen in die CSV-Datei aufnehmen",
+    "manageRates": "Prozentsätze verwalten",
+    "ratesDescription": "Legen Sie den Abrechnungsprozentsatz jedes Behandlers, Gültigkeitsdaten und den Änderungsverlauf fest.",
+    "currentRate": "Aktueller Prozentsatz",
+    "activeSince": "Gültig ab",
+    "changesCount": "Änderungen",
+    "rateNotSet": "Nicht festgelegt",
+    "viewHistory": "Verlauf",
+    "activeRateBadge": "Aktiv",
+    "scheduledRateBadge": "Geplant",
+    "correctOnlyTyposHint": "Verwenden Sie „Neuer Prozentsatz“ für eine Konditionsänderung ab einem neuen Datum. „Korrigieren“ ist nur für Tippfehler gedacht und wirkt sich auf Leistungen ab diesem Datum bis zur nächsten Änderung aus."
   }
 }

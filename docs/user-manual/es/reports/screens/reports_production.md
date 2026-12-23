@@ -16,6 +16,8 @@ related_permissions:
   - reports.production.manage
 related_paths:
   - backend/app/modules/reports/frontend/pages/reports/payments/production-by-professional.vue
+  - backend/app/modules/reports/frontend/components/settings/ProfessionalRatesSettingsPage.vue
+  - backend/app/modules/reports/frontend/plugins/settings.client.ts
 last_verified_commit: 0000000
 ---
 
@@ -49,11 +51,7 @@ el total del informe.
 
 ## Calcular el importe a pagar
 
-1. Abre **Porcentajes de profesionales**, elige el profesional y pulsa **Nuevo
-   porcentaje**. Indica el porcentaje y la **Fecha de efecto**. El historial
-   muestra desde cuándo se aplica cada valor. Usa **Corregir** para una errata.
-   Corregir una fecha ya guardada modifica los trabajos desde esa fecha hasta
-   el siguiente cambio.
+1. Abre **Ajustes → Personas → Porcentajes de profesionales** (`/settings/people/professional-rates`), o pulsa el enlace **Gestionar porcentajes** desde el propio informe. Verás la tabla con todos los profesionales (porcentaje actual o **Sin definir**, fecha de vigencia y nº de cambios) y el historial por doctor. Pulsa **Nuevo porcentaje** e indica el porcentaje y la **Fecha de efecto** para un cambio de condición. Usa **Corregir** solo para erratas: corregir una fecha ya guardada modifica los trabajos desde esa fecha hasta el siguiente cambio.
 2. Pulsa el importe en **Laboratorio** para abrir los apuntes de esa fila. El
    botón **+** abre el formulario para añadir uno. Puedes editar o borrar un
    apunte y revisar su total en el diálogo. Introduce los abonos como importes

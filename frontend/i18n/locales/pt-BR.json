@@ -1447,8 +1447,18 @@
     "addRate": "Novo percentual",
     "correctRate": "Corrigir",
     "effectiveFrom": "Data de vigência",
-    "correctRateWarning": "A correção afeta os trabalhos a partir de {date} até a próxima alteração.",
+    "correctRateWarning": "\"Corrigir\" é apenas para erros de digitação: afeta os trabalhos a partir de {date} até a próxima alteração.",
     "duplicateRate": "Já existe um percentual para essa data. Corrija o lançamento existente em caso de erro.",
-    "includePatientName": "Incluir o nome do paciente no CSV"
+    "includePatientName": "Incluir o nome do paciente no CSV",
+    "manageRates": "Gerenciar percentuais",
+    "ratesDescription": "Configure o percentual de pagamento de cada profissional, as datas de vigência e o histórico de alterações.",
+    "currentRate": "Percentual atual",
+    "activeSince": "Vigente desde",
+    "changesCount": "Alterações",
+    "rateNotSet": "Não definido",
+    "viewHistory": "Histórico",
+    "activeRateBadge": "Vigente",
+    "scheduledRateBadge": "Agendado",
+    "correctOnlyTyposHint": "Use \"Novo percentual\" para uma mudança de taxa com nova data de vigência. \"Corrigir\" é apenas para erros de digitação e afeta os trabalhos a partir dessa data até a próxima alteração."
   }
 }

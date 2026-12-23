@@ -3670,8 +3670,18 @@
     "addRate": "Nowa stawka",
     "correctRate": "Popraw",
     "effectiveFrom": "Data obowiązywania",
-    "correctRateWarning": "Poprawka wpłynie na prace od {date} do następnej zmiany.",
+    "correctRateWarning": "„Popraw” służy wyłącznie do korekty pomyłek: wpływa na prace od {date} do kolejnej zmiany.",
     "duplicateRate": "Stawka dla tej daty już istnieje. W przypadku błędu popraw istniejący wpis.",
-    "includePatientName": "Uwzględnij imię i nazwisko pacjenta w CSV"
+    "includePatientName": "Uwzględnij imię i nazwisko pacjenta w CSV",
+    "manageRates": "Zarządzaj procentami",
+    "ratesDescription": "Skonfiguruj procent rozliczenia każdego lekarza, daty obowiązywania i historię zmian.",
+    "currentRate": "Aktualny procent",
+    "activeSince": "Obowiązuje od",
+    "changesCount": "Liczba zmian",
+    "rateNotSet": "Nie określono",
+    "viewHistory": "Historia",
+    "activeRateBadge": "Aktywny",
+    "scheduledRateBadge": "Zaplanowany",
+    "correctOnlyTyposHint": "Użyj „Nowy procent”, aby wprowadzić zmianę stawki od nowej daty. „Popraw” służy wyłącznie do korekty pomyłek i zmienia rozliczenie prac od tej daty do kolejnej zmiany."
   }
 }

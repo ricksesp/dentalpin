@@ -906,3 +906,114 @@ async def test_csv_patient_name_is_opt_in_spreadsheet_safe_and_permission_gated(
         for r in rows
     )
     assert (await client.get(ENDPOINT, headers=_headers(first), params=params)).status_code == 403
+
+
+@pytest.mark.asyncio
+async def test_production_permissions_absent_from_role_permissions_and_admin_only_by_default(
+    db_session: AsyncSession,
+    client: AsyncClient,
+    auth_headers: dict[str, str],
+    test_clinic: Clinic,
+    production: tuple[User, User, Treatment, BudgetItem],
+):
+    """Production read/manage must not appear in any role's role_permissions.
+
+    Dentist, hygienist, assistant and receptionist receive 403 on every
+    production report, rates and lab endpoint; admin succeeds.
+    """
+    from app.core.auth.permissions import ROLE_PERMISSIONS, has_permission
+    from app.core.plugins.loader import discover_modules
+
+    forbidden_entries = {
+        "production.read",
+        "production.manage",
+        "reports.production.read",
+        "reports.production.manage",
+    }
+    for role, perms in ROLE_PERMISSIONS.items():
+        assert not (set(perms) & forbidden_entries), (
+            f"core ROLE_PERMISSIONS[{role!r}] must not contain production permissions"
+        )
+    for mod in discover_modules():
+        for role, perms in mod.get_manifest().role_permissions.items():
+            assert not (set(perms) & forbidden_entries), (
+                f"{mod.name}.role_permissions[{role!r}] must not contain production permissions"
+            )
+
+    for role in ("dentist", "hygienist", "assistant", "receptionist"):
+        assert not has_permission(role, "reports.production.read")
+        assert not has_permission(role, "reports.production.manage")
+    assert has_permission("admin", "reports.production.read")
+    assert has_permission("admin", "reports.production.manage")
+
+    first, _, _, _ = production
+    report = await client.get(ENDPOINT, headers=auth_headers, params=DATES)
+    assert report.status_code == 200
+    work_id = next(
+        entry["id"]
+        for group in report.json()["data"]["professionals"]
+        if group["professional_id"] == str(first.id)
+        for entry in group["entries"]
+    )
+    rates_url = f"{ENDPOINT}/rates"
+    lab_url = f"{ENDPOINT}/works/{work_id}/lab"
+
+    created_rate = await client.post(
+        rates_url,
+        headers=auth_headers,
+        json={
+            "professional_id": str(first.id),
+            "effective_from": "2026-01-14",
+            "percent": "42.00",
+        },
+    )
+    assert created_rate.status_code == 201
+    rate_id = created_rate.json()["data"]["id"]
+
+    created_lab = await client.post(lab_url, headers=auth_headers, json={"amount": "10.00"})
+    assert created_lab.status_code == 201
+    lab_id = created_lab.json()["data"]["id"]
+
+    non_admins = [first]
+    for role_name in ("hygienist", "assistant", "receptionist"):
+        non_admins.append(await _member(db_session, test_clinic.id, role_name, role_name))
+    await db_session.commit()
+
+    for member in non_admins:
+        headers = _headers(member)
+        assert (await client.get(ENDPOINT, headers=headers, params=DATES)).status_code == 403
+        assert (await client.get(rates_url, headers=headers)).status_code == 403
+        assert (
+            await client.post(
+                rates_url,
+                headers=headers,
+                json={
+                    "professional_id": str(first.id),
+                    "effective_from": "2026-02-01",
+                    "percent": "50.00",
+                },
+            )
+        ).status_code == 403
+        assert (
+            await client.patch(f"{rates_url}/{rate_id}", headers=headers, json={"percent": "43.00"})
+        ).status_code == 403
+        assert (await client.get(lab_url, headers=headers)).status_code == 403
+        assert (
+            await client.post(lab_url, headers=headers, json={"amount": "5.00"})
+        ).status_code == 403
+        assert (
+            await client.patch(f"{lab_url}/{lab_id}", headers=headers, json={"amount": "6.00"})
+        ).status_code == 403
+        assert (await client.delete(f"{lab_url}/{lab_id}", headers=headers)).status_code == 403
+
+    assert (await client.get(rates_url, headers=auth_headers)).status_code == 200
+    assert (
+        await client.patch(
+            f"{rates_url}/{rate_id}", headers=auth_headers, json={"percent": "43.00"}
+        )
+    ).status_code == 200
+    assert (await client.get(lab_url, headers=auth_headers)).status_code == 200
+    assert (
+        await client.patch(f"{lab_url}/{lab_id}", headers=auth_headers, json={"amount": "12.00"})
+    ).status_code == 200
+    assert (await client.delete(f"{lab_url}/{lab_id}", headers=auth_headers)).status_code == 204

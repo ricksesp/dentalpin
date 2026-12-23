@@ -3670,8 +3670,18 @@
     "addRate": "新增比例",
     "correctRate": "更正",
     "effectiveFrom": "生效日期",
-    "correctRateWarning": "更正会影响从 {date} 起至下一次调整前的工作项。",
+    "correctRateWarning": "“更正”仅用于修正录入错误：会影响自 {date} 起至下次变更期间的工作。",
     "duplicateRate": "此日期已存在比例。如果填写有误，请更正现有记录。",
-    "includePatientName": "在 CSV 中包含患者姓名"
+    "includePatientName": "在 CSV 中包含患者姓名",
+    "manageRates": "管理比例",
+    "ratesDescription": "配置每位医生的结算比例、生效日期和变更历史。",
+    "currentRate": "当前比例",
+    "activeSince": "生效日期",
+    "changesCount": "变更次数",
+    "rateNotSet": "未设置",
+    "viewHistory": "历史记录",
+    "activeRateBadge": "当前生效",
+    "scheduledRateBadge": "待生效",
+    "correctOnlyTyposHint": "如需按新日期调整比例，请使用“新建比例”。“更正”仅用于修正录入错误，会影响该日期至下次变更期间的工作。"
   }
 }

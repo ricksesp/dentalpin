@@ -3670,8 +3670,18 @@
     "addRate": "Új százalék",
     "correctRate": "Helyesbítés",
     "effectiveFrom": "Hatály kezdete",
-    "correctRateWarning": "A helyesbítés a {date} utáni munkákra a következő változásig hat.",
+    "correctRateWarning": "A „Javítás” csak elírásokhoz való: a(z) {date} dátumtól a következő változásig érinti a munkákat.",
     "duplicateRate": "Ehhez a dátumhoz már tartozik százalék. Elírás esetén helyesbítse a meglévő tételt.",
-    "includePatientName": "Páciens neve a CSV-fájlban"
+    "includePatientName": "Páciens neve a CSV-fájlban",
+    "manageRates": "Százalékok kezelése",
+    "ratesDescription": "Állítsa be az egyes szakemberek elszámolási százalékát, hatálybalépési dátumait és előzményeit.",
+    "currentRate": "Aktuális százalék",
+    "activeSince": "Érvényes innen",
+    "changesCount": "Változások",
+    "rateNotSet": "Nincs megadva",
+    "viewHistory": "Előzmények",
+    "activeRateBadge": "Aktív",
+    "scheduledRateBadge": "Ütemezett",
+    "correctOnlyTyposHint": "Új feltételhez és hatálybalépési dátumhoz használja az „Új százalék” gombot. A „Javítás” csak elírásokhoz való, és ettől a dátumtól a következő változásig módosítja a munkákat."
   }
 }

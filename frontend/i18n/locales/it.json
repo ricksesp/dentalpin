@@ -3670,8 +3670,18 @@
     "addRate": "Nuova percentuale",
     "correctRate": "Correggi",
     "effectiveFrom": "Data di decorrenza",
-    "correctRateWarning": "La correzione incide sulle prestazioni dal {date} fino alla modifica successiva.",
+    "correctRateWarning": "«Correggi» è solo per refusi: influisce sulle prestazioni dal {date} fino alla variazione successiva.",
     "duplicateRate": "Esiste già una percentuale per questa data. Correggi il valore esistente in caso di errore.",
-    "includePatientName": "Includi il nome del paziente nel CSV"
+    "includePatientName": "Includi il nome del paziente nel CSV",
+    "manageRates": "Gestisci percentuali",
+    "ratesDescription": "Configura la percentuale di compenso di ogni professionista, le date di decorrenza e lo storico delle modifiche.",
+    "currentRate": "Percentuale attuale",
+    "activeSince": "In vigore dal",
+    "changesCount": "Modifiche",
+    "rateNotSet": "Non definita",
+    "viewHistory": "Storico",
+    "activeRateBadge": "Attiva",
+    "scheduledRateBadge": "Programmata",
+    "correctOnlyTyposHint": "Usa «Nuova percentuale» per una variazione con nuova data di decorrenza. «Correggi» è solo per refusi e modifica le prestazioni da quella data fino alla variazione successiva."
   }
 }

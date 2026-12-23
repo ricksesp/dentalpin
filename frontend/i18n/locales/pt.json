@@ -3670,8 +3670,18 @@
     "addRate": "Nova percentagem",
     "correctRate": "Corrigir",
     "effectiveFrom": "Data de efeito",
-    "correctRateWarning": "A correção afeta os trabalhos desde {date} até à próxima alteração.",
+    "correctRateWarning": "«Corrigir» serve apenas para gralhas: afeta os trabalhos a partir de {date} até à alteração seguinte.",
     "duplicateRate": "Já existe uma percentagem para esta data. Corrija o registo existente em caso de erro.",
-    "includePatientName": "Incluir o nome do paciente no CSV"
+    "includePatientName": "Incluir o nome do paciente no CSV",
+    "manageRates": "Gerir percentagens",
+    "ratesDescription": "Configure a percentagem de liquidação de cada profissional, as datas de efeito e o histórico de alterações.",
+    "currentRate": "Percentagem atual",
+    "activeSince": "Em vigor desde",
+    "changesCount": "Alterações",
+    "rateNotSet": "Sem definir",
+    "viewHistory": "Histórico",
+    "activeRateBadge": "Em vigor",
+    "scheduledRateBadge": "Agendada",
+    "correctOnlyTyposHint": "Use «Nova percentagem» para uma alteração com nova data de efeito. «Corrigir» serve apenas para gralhas e afeta os trabalhos a partir dessa data até à alteração seguinte."
   }
 }

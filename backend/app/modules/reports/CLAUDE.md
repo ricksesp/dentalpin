@@ -24,9 +24,23 @@ Production reads tooth numbers through the declared `odontogram` dependency.
 ## Permissions
 
 `reports.billing.read`, `reports.budgets.read`,
+`reports.production.read`, `reports.production.manage`,
 `reports.scheduling.read`, `reports.financial.read`,
 `reports.patient_stats.read`, `reports.operational.read` (v0.2.0;
 the last two are reserved for the next families).
+
+`reports.production.read` and `reports.production.manage` are not granted
+in `manifest.role_permissions` for any non-admin role; clinic administrators
+inherit them via `*`.
+
+## Settings pages
+
+Registered via `frontend/plugins/settings.client.ts` using `registerSettingsPage`:
+
+- `/settings/people/professional-rates` (category `people`, path `professional-rates`,
+  permission `reports.production.read`; writes require `reports.production.manage`).
+  Shows every professional's current percentage, effective date, change count,
+  effective-dated history, and rate creation/typo-correction controls.
 
 ## Tools exposed
 

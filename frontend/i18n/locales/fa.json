@@ -3670,8 +3670,18 @@
     "addRate": "درصد جدید",
     "correctRate": "اصلاح",
     "effectiveFrom": "تاریخ اجرا",
-    "correctRateWarning": "اصلاح درصد بر کارهای {date} تا تغییر بعدی اثر می‌گذارد.",
+    "correctRateWarning": "«اصلاح» فقط برای خطای تایپی است: بر کارهای از تاریخ {date} تا تغییر بعدی تأثیر می‌گذارد.",
     "duplicateRate": "برای این تاریخ درصدی وجود دارد. در صورت خطا همان ثبت را اصلاح کنید.",
-    "includePatientName": "درج نام بیمار در فایل CSV"
+    "includePatientName": "درج نام بیمار در فایل CSV",
+    "manageRates": "مدیریت درصدها",
+    "ratesDescription": "درصد تسویه هر پزشک، تاریخ‌های اجرا و تاریخچه تغییرات را تنظیم کنید.",
+    "currentRate": "درصد فعلی",
+    "activeSince": "معتبر از",
+    "changesCount": "تعداد تغییرات",
+    "rateNotSet": "تعریف نشده",
+    "viewHistory": "تاریخچه",
+    "activeRateBadge": "فعال",
+    "scheduledRateBadge": "زمان‌بندی‌شده",
+    "correctOnlyTyposHint": "برای تغییر درصد با تاریخ اجرای جدید از «درصد جدید» استفاده کنید. «اصلاح» فقط برای خطای تایپی است و کارها را از آن تاریخ تا تغییر بعدی تحت تأثیر قرار می‌دهد."
   }
 }

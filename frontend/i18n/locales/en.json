@@ -3670,8 +3670,18 @@
     "addRate": "New percentage",
     "correctRate": "Correct",
     "effectiveFrom": "Effective date",
-    "correctRateWarning": "Correcting this percentage affects work from {date} until the next change.",
+    "correctRateWarning": "\"Correct\" is only for typos: it affects work from {date} until the next change.",
     "duplicateRate": "A percentage already exists for that date. Correct the existing record if it contains an error.",
-    "includePatientName": "Include patient name in the CSV"
+    "includePatientName": "Include patient name in the CSV",
+    "manageRates": "Manage percentages",
+    "ratesDescription": "Configure each professional's payout percentage, effective dates, and change history.",
+    "currentRate": "Current percentage",
+    "activeSince": "Effective since",
+    "changesCount": "Changes",
+    "rateNotSet": "Not set",
+    "viewHistory": "History",
+    "activeRateBadge": "Active",
+    "scheduledRateBadge": "Scheduled",
+    "correctOnlyTyposHint": "Use \"New percentage\" for a rate change with a new effective date. \"Correct\" is only for typos and updates work from that date until the next change."
   }
 }

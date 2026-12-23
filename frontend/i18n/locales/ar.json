@@ -3670,8 +3670,18 @@
     "addRate": "نسبة جديدة",
     "correctRate": "تصحيح",
     "effectiveFrom": "تاريخ السريان",
-    "correctRateWarning": "يؤثر تصحيح النسبة على الأعمال من {date} حتى التغيير التالي.",
+    "correctRateWarning": "«تصحيح» مخصص للأخطاء الكتابية فقط: يؤثر على الأعمال من {date} حتى التغيير التالي.",
     "duplicateRate": "توجد نسبة في هذا التاريخ بالفعل. صحح السجل الموجود عند وجود خطأ.",
-    "includePatientName": "تضمين اسم المريض في ملف CSV"
+    "includePatientName": "تضمين اسم المريض في ملف CSV",
+    "manageRates": "إدارة النسب المئوية",
+    "ratesDescription": "اضبط نسبة التسوية لكل أخصائي وتواريخ السريان وسجل التغييرات.",
+    "currentRate": "النسبة الحالية",
+    "activeSince": "سارية منذ",
+    "changesCount": "عدد التغييرات",
+    "rateNotSet": "غير محدد",
+    "viewHistory": "السجل",
+    "activeRateBadge": "سارية",
+    "scheduledRateBadge": "مجدولة",
+    "correctOnlyTyposHint": "استخدم «نسبة جديدة» لتغيير النسبة بتاريخ سريان جديد. «تصحيح» مخصص للأخطاء الكتابية فقط ويؤثر على الأعمال من ذلك التاريخ حتى التغيير التالي."
   }
 }

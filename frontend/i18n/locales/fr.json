@@ -3670,8 +3670,18 @@
     "addRate": "Nouveau pourcentage",
     "correctRate": "Corriger",
     "effectiveFrom": "Date d’effet",
-    "correctRateWarning": "La correction affecte les actes du {date} jusqu’au changement suivant.",
+    "correctRateWarning": "« Corriger » sert uniquement aux erreurs de saisie : cela affecte les actes du {date} jusqu'au changement suivant.",
     "duplicateRate": "Un pourcentage existe déjà à cette date. Corrigez la valeur existante en cas d’erreur.",
-    "includePatientName": "Inclure le nom du patient dans le CSV"
+    "includePatientName": "Inclure le nom du patient dans le CSV",
+    "manageRates": "Gérer les pourcentages",
+    "ratesDescription": "Configurez le pourcentage de rémunération de chaque praticien, ses dates d'effet et son historique.",
+    "currentRate": "Pourcentage actuel",
+    "activeSince": "En vigueur depuis",
+    "changesCount": "Changements",
+    "rateNotSet": "Non défini",
+    "viewHistory": "Historique",
+    "activeRateBadge": "Actif",
+    "scheduledRateBadge": "Planifié",
+    "correctOnlyTyposHint": "Utilisez « Nouveau pourcentage » pour un changement de taux avec une nouvelle date d'effet. « Corriger » sert uniquement aux erreurs de saisie et modifie les actes de cette date jusqu'au changement suivant."
   }
 }

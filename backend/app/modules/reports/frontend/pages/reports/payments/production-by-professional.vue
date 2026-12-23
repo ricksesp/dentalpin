@@ -64,7 +64,6 @@ const { can } = usePermissions()
 const api = useApi()
 const permitted = computed(() => can(PERMISSIONS.reports.productionRead))
 const canManage = computed(() => can(PERMISSIONS.reports.productionManage))
-const ratesOpen = ref(false)
 const labOpen = ref(false)
 const labEdit = shallowRef<{ workId: string, startAdding: boolean }>()
 function openLab(workId: string, startAdding = false) {
@@ -245,12 +244,12 @@ onMounted(() => loadReport())
         class="flex flex-wrap gap-2 print:hidden"
       >
         <UButton
+          to="/settings/people/professional-rates"
           color="neutral"
           variant="outline"
           icon="i-lucide-percent"
-          @click="ratesOpen = true"
         >
-          {{ t('productionReport.rates') }}
+          {{ t('productionReport.manageRates') }}
         </UButton>
         <UButton
           v-if="report"
@@ -631,13 +630,6 @@ onMounted(() => loadReport())
         </footer>
       </template>
 
-      <ProductionRatesDialog
-        v-if="ratesOpen"
-        v-model:open="ratesOpen"
-        :endpoint="`${endpoint}/rates`"
-        :today="toISODate(today)"
-        @changed="loadReport(false, true)"
-      />
       <ProductionLabDialog
         v-if="labOpen && labEdit"
         v-model:open="labOpen"

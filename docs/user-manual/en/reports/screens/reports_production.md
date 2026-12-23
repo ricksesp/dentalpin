@@ -16,6 +16,8 @@ related_permissions:
   - reports.production.manage
 related_paths:
   - backend/app/modules/reports/frontend/pages/reports/payments/production-by-professional.vue
+  - backend/app/modules/reports/frontend/components/settings/ProfessionalRatesSettingsPage.vue
+  - backend/app/modules/reports/frontend/plugins/settings.client.ts
 last_verified_commit: 0000000
 ---
 
@@ -48,10 +50,7 @@ and credit notes leave the production total unchanged.
 
 ## Calculate the payable amount
 
-1. Open **Professional percentages**, choose a professional and select **New
-   percentage**. Set the percentage and the **Effective date**. The history
-   shows when each rate starts. Use **Correct** to fix a typo. Correcting a
-   saved date changes work from that date until the next rate starts.
+1. Open **Settings → People → Professional percentages** (`/settings/people/professional-rates`), or select the **Manage percentages** link from the report. Review the table of all professionals (current percentage or **Not set**, effective date, and change count) and each professional's history. Select **New percentage** with an **Effective date** for a rate change. Use **Correct** only for typos: correcting a saved date changes work from that date until the next rate starts.
 2. Select the amount in **Laboratory** to open the entries for that work.
    Select **+** to add an entry directly. You can edit or delete entries and
    review their total in the dialog. Enter credits as negative amounts and

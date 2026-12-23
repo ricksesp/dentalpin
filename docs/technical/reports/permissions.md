@@ -12,8 +12,8 @@ Returned by `ReportsModule.get_permissions()`
 |------------|--------|-------------|
 | `reports.billing.read` | Billing summaries, overdue list, VAT, gaps | `GET /api/v1/reports/billing/summary`, `/billing/overdue`, `/billing/by-payment-method`, `/billing/by-professional`, `/billing/vat-summary`, `/billing/gaps` |
 | `reports.budgets.read` | Budget summaries and breakdowns | `GET /api/v1/reports/budgets/summary`, `/budgets/by-professional`, `/budgets/by-treatment`, `/budgets/by-status` |
-| `reports.production.read` | Read or export production and read settlement inputs. Granted to administrators by default | `GET /api/v1/reports/payments/production-by-professional` and its [rates and lab reads](production-by-professional.md#settlement-inputs) |
-| `reports.production.manage` | Manage payout rates and laboratory entries. Granted to administrators by default | [Settlement writes](production-by-professional.md#settlement-inputs) under `/payments/production-by-professional` |
+| `reports.production.read` | Read or export production and view `/settings/people/professional-rates` and settlement inputs. Not in any role's `role_permissions` (admin only via `*`) | `GET /api/v1/reports/payments/production-by-professional` and its [rates and lab reads](production-by-professional.md#settlement-inputs) |
+| `reports.production.manage` | Create or correct payout rates in `/settings/people/professional-rates` and manage laboratory entries. Not in any role's `role_permissions` (admin only via `*`) | [Settlement writes](production-by-professional.md#settlement-inputs) under `/payments/production-by-professional` |
 | `reports.scheduling.read` | Scheduling summaries and analytics | `GET /api/v1/reports/scheduling/*` |
 | `reports.financial.read` | Outstanding aging buckets + issued trend (invoice axis only) | `GET /api/v1/reports/billing/aging`, `/billing/issued-trend` |
 | `reports.patient_stats.read` | Patient demographics + visits | `GET /api/v1/reports/patients/demographics`, `/patients/visits` |

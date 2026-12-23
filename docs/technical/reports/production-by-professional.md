@@ -93,3 +93,18 @@ responses use `Cache-Control: no-store`.
 Amounts and percentages accept up to two decimals. Out-of-clinic, missing
 or deleted resources return 404. See [production settlement storage](../payments/production-payout.md)
 for the key, branch revision and audit records.
+
+## Settings screen
+
+The `reports` Nuxt layer registers a settings page at
+`/settings/people/professional-rates` via `registerSettingsPage` in
+`backend/app/modules/reports/frontend/plugins/settings.client.ts` (category
+`people`, path `professional-rates`), without modifying host core code.
+
+- Viewing the screen and the **Manage percentages** link in the production
+  report requires `reports.production.read`.
+- Creating a new effective-dated percentage or correcting a typo requires
+  `reports.production.manage`.
+- The screen displays a summary table of all professionals (current percentage
+  or **Not set**, effective date, and number of changes), a per-professional
+  history panel, and an explicit notice that **Correct** is only for typos.

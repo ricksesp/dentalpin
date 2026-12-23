@@ -3670,8 +3670,18 @@
     "addRate": "Nuevo porcentaje",
     "correctRate": "Corregir",
     "effectiveFrom": "Fecha de efecto",
-    "correctRateWarning": "Corregir el porcentaje afecta a los trabajos desde el {date} hasta el siguiente cambio.",
+    "correctRateWarning": "«Corregir» es solo para erratas: afecta a los trabajos desde el {date} hasta el siguiente cambio.",
     "duplicateRate": "Ya existe un porcentaje para esa fecha. Corrige el registro existente si hay una errata.",
-    "includePatientName": "Incluir el nombre del paciente en el CSV"
+    "includePatientName": "Incluir el nombre del paciente en el CSV",
+    "manageRates": "Gestionar porcentajes",
+    "ratesDescription": "Configura el porcentaje de liquidación de cada profesional, sus fechas de efecto y su historial de cambios.",
+    "currentRate": "Porcentaje actual",
+    "activeSince": "Vigente desde",
+    "changesCount": "Nº de cambios",
+    "rateNotSet": "Sin definir",
+    "viewHistory": "Historial",
+    "activeRateBadge": "Vigente",
+    "scheduledRateBadge": "Programado",
+    "correctOnlyTyposHint": "Usa «Nuevo porcentaje» para un cambio de condición con nueva fecha de efecto. «Corregir» es solo para erratas y modifica los trabajos desde esa fecha hasta el siguiente cambio."
   }
 }

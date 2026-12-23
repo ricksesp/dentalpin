@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- feat(#1843): move professional payout rate management from the report modal to Settings → People → Professional percentages (`/settings/people/professional-rates`), registered via `registerSettingsPage` from the `reports` client plugin (`reports.production.read` to view, `reports.production.manage` to create or correct). Keep a **Manage percentages** link on the production report.
 - fix(#1835): read production from the earned ledger and authorize it with a dedicated, grantable report permission.
 - Add an optional patient name column to the production CSV, off by default.
 
