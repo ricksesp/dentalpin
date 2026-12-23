@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useSessionStorage } from '@vueuse/core'
 import { PERMISSIONS } from '~~/app/config/permissions'
 import type { ApiResponse } from '~~/app/types'
 import { intlLocale } from '~~/app/utils/intlLocale'
@@ -53,6 +54,12 @@ const route = useRoute()
 const router = useRouter()
 const { t, locale } = useI18n()
 const { currentClinic } = useClinic()
+const { user } = useAuth()
+const includePatientName = useSessionStorage(
+  () => `production-csv-patient-name:${user.value?.id ?? ''}:${currentClinic.value?.id ?? ''}`,
+  false,
+  { initOnMounted: true, writeDefaults: false }
+)
 const { can } = usePermissions()
 const api = useApi()
 const permitted = computed(() => can(PERMISSIONS.reports.productionRead))
@@ -190,6 +197,7 @@ async function exportCsv() {
     ...appliedSort.value
   })
   if (professional.value !== 'all') query.set('professional_id', professional.value)
+  if (includePatientName.value) query.set('include_patient_name', 'true')
   try {
     const response = await api.raw(`${endpoint}?${query}`)
     if (!response.ok) throw new Error('Production CSV request failed')
@@ -265,6 +273,12 @@ onMounted(() => loadReport())
         >
           {{ t('productionReport.print') }}
         </UButton>
+        <UCheckbox
+          v-if="report"
+          v-model="includePatientName"
+          :label="t('productionReport.includePatientName')"
+          class="w-full justify-end"
+        />
       </div>
     </header>
 

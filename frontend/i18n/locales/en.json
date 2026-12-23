@@ -3671,6 +3671,7 @@
     "correctRate": "Correct",
     "effectiveFrom": "Effective date",
     "correctRateWarning": "Correcting this percentage affects work from {date} until the next change.",
-    "duplicateRate": "A percentage already exists for that date. Correct the existing record if it contains an error."
+    "duplicateRate": "A percentage already exists for that date. Correct the existing record if it contains an error.",
+    "includePatientName": "Include patient name in the CSV"
   }
 }

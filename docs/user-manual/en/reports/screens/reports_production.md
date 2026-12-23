@@ -66,3 +66,7 @@ and credit notes leave the production total unchanged.
    **Print** includes the settlement columns.
 
 Adding or correcting rates and managing laboratory entries requires the production management permission.
+
+Select **Include patient name in the CSV** when you need it for settlement.
+This starts unchecked and your choice stays in the browser tab session for your
+user and clinic.

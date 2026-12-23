@@ -3,6 +3,8 @@
 ## Unreleased
 
 - fix(#1835): read production from the earned ledger and authorize it with a dedicated, grantable report permission.
+- Add an optional patient name column to the production CSV, off by default.
+
 - Show effective rates, lab costs and signed payable amounts in the production report, CSV and print. Clinic administrators can manage rates and lab entries in the report.
 
 - feat(#1835): sort production entries by date, patient or amount within each professional, including CSV and print.

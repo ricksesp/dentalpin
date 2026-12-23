@@ -3671,6 +3671,7 @@
     "correctRate": "Corriger",
     "effectiveFrom": "Date d’effet",
     "correctRateWarning": "La correction affecte les actes du {date} jusqu’au changement suivant.",
-    "duplicateRate": "Un pourcentage existe déjà à cette date. Corrigez la valeur existante en cas d’erreur."
+    "duplicateRate": "Un pourcentage existe déjà à cette date. Corrigez la valeur existante en cas d’erreur.",
+    "includePatientName": "Inclure le nom du patient dans le CSV"
   }
 }

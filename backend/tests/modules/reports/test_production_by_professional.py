@@ -877,3 +877,32 @@ async def test_production_laboratory_entries_audit_and_isolation(
         )
         is None
     )
+
+
+@pytest.mark.asyncio
+async def test_csv_patient_name_is_opt_in_spreadsheet_safe_and_permission_gated(
+    client: AsyncClient,
+    auth_headers: dict[str, str],
+    db_session: AsyncSession,
+    test_patient: Patient,
+    production: tuple[User, User, Treatment, BudgetItem],
+):
+    first, _, _, _ = production
+    test_patient.first_name = "=Paciente"
+    await db_session.commit()
+    params = {**DATES, "format": "csv"}
+    for query in (params, {**params, "include_patient_name": "false"}):
+        response = await client.get(ENDPOINT, headers=auth_headers, params=query)
+        assert response.status_code == 200
+        assert "patient_name" not in _csv_details(response.text)[0]
+        assert "=Paciente" not in response.text
+
+    params["include_patient_name"] = "true"
+    response = await client.get(ENDPOINT, headers=auth_headers, params=params)
+    assert response.status_code == 200
+    rows = list(csv.DictReader(io.StringIO(response.text)))
+    assert all(
+        r["patient_name"] == ("'=Paciente Sintético" if r["row_type"] == "entry" else "")
+        for r in rows
+    )
+    assert (await client.get(ENDPOINT, headers=_headers(first), params=params)).status_code == 403

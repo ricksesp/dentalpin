@@ -69,3 +69,7 @@ el total del informe.
    columnas del cálculo.
 
 Para añadir o corregir porcentajes y gestionar apuntes de laboratorio hace falta el permiso de gestión de producción.
+
+Marca **Incluir el nombre del paciente en el CSV** si lo necesitas para la
+liquidación. La casilla empieza desmarcada y se recuerda en la pestaña durante
+la sesión del navegador, para tu usuario y clínica.

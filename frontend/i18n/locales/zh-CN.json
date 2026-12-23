@@ -3671,6 +3671,7 @@
     "correctRate": "更正",
     "effectiveFrom": "生效日期",
     "correctRateWarning": "更正会影响从 {date} 起至下一次调整前的工作项。",
-    "duplicateRate": "此日期已存在比例。如果填写有误，请更正现有记录。"
+    "duplicateRate": "此日期已存在比例。如果填写有误，请更正现有记录。",
+    "includePatientName": "在 CSV 中包含患者姓名"
   }
 }

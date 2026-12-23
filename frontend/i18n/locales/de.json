@@ -3671,6 +3671,7 @@
     "correctRate": "Korrigieren",
     "effectiveFrom": "Gültig ab",
     "correctRateWarning": "Die Korrektur betrifft Leistungen ab {date} bis zur nächsten Änderung.",
-    "duplicateRate": "Für dieses Datum ist bereits ein Prozentsatz hinterlegt. Korrigieren Sie bei einem Fehler den bestehenden Eintrag."
+    "duplicateRate": "Für dieses Datum ist bereits ein Prozentsatz hinterlegt. Korrigieren Sie bei einem Fehler den bestehenden Eintrag.",
+    "includePatientName": "Patientennamen in die CSV-Datei aufnehmen"
   }
 }

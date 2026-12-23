@@ -3671,6 +3671,7 @@
     "correctRate": "Corregir",
     "effectiveFrom": "Fecha de efecto",
     "correctRateWarning": "Corregir el porcentaje afecta a los trabajos desde el {date} hasta el siguiente cambio.",
-    "duplicateRate": "Ya existe un porcentaje para esa fecha. Corrige el registro existente si hay una errata."
+    "duplicateRate": "Ya existe un porcentaje para esa fecha. Corrige el registro existente si hay una errata.",
+    "includePatientName": "Incluir el nombre del paciente en el CSV"
   }
 }

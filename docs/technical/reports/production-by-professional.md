@@ -16,6 +16,7 @@ route uses the clinic from the authenticated session.
 | `sort` | `date` | Sort entries within each professional by `date`, `patient` or `amount`. |
 | `order` | `asc` for date and patient, `desc` for amount | Direction of the selected sort. Allowed values are `asc` and `desc`. |
 | `format` | `json` | Use `csv` for a detail export. |
+| `include_patient_name` | `false` | Opt-in export setting. Appends a spreadsheet-safe `patient_name` column to CSV. |
 | `separator` | `,` | Use `;` to delimit CSV fields with semicolons. |
 | `decimal_separator` | `.` | Use `,` for decimal commas. |
 | `locale` | Catalog fallback order | Preferred catalog label locale. Session descriptions retain their original text. |
@@ -45,7 +46,10 @@ The CSV starts with one row per entry, with professional identification, clinic 
 patient chart reference, treatment, session, teeth and amount.
 The chart reference is the internal patient UUID, the identifier available
 on both supported schemas. It is empty if the chart cannot be resolved
-within the clinic. Patient names, national IDs and contact details are excluded.
+within the clinic. Patient names are omitted by default. When explicitly
+requested, the optional column contains the name of the same-clinic patient
+on detail rows and stays blank on totals. National IDs and contact details
+are excluded.
 The filename is `production-by-professional-<date_from>_<date_to>.csv`.
 Text cells use `csv_row`, while signed amount cells remain numeric.
 

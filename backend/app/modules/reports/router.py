@@ -225,6 +225,7 @@ async def get_production_by_professional(
     locale: Annotated[str | None, Query(max_length=16)] = None,
     sort: ProductionSort = "date",
     order: ProductionOrder | None = None,
+    include_patient_name: bool = False,
 ) -> ApiResponse[ProductionReport] | Response:
     """List earned ledger entries, in inclusive clinic-local calendar days."""
     if date_from > date_to or date_from == date.min or date_to == date.max:
@@ -252,8 +253,9 @@ async def get_production_by_professional(
                 "has_rate",
                 "row_type",
                 "missing_rate_count",
+                *(["patient_name"] if include_patient_name else []),
             ],
-            _production_csv_rows(report),
+            _production_csv_rows(report, include_patient_name),
             separator=separator,
             decimal_separator=decimal_separator,
         )
@@ -263,7 +265,7 @@ async def get_production_by_professional(
     return ApiResponse(data=report)
 
 
-def _production_csv_rows(report: ProductionReport) -> Iterable[list]:
+def _production_csv_rows(report: ProductionReport, include_patient_name: bool) -> Iterable[list]:
     # Preserve the order of the BY1b work rows. Tagged totals follow the detail.
     for group in report.professionals:
         for entry in group.entries:
@@ -283,6 +285,7 @@ def _production_csv_rows(report: ProductionReport) -> Iterable[list]:
                 str(entry.has_rate).lower(),
                 "entry",
                 None,
+                *([entry.patient_name] if include_patient_name else []),
             ]
     for group in report.professionals:
         yield [
@@ -301,6 +304,7 @@ def _production_csv_rows(report: ProductionReport) -> Iterable[list]:
             None,
             "professional_total",
             group.missing_rate_count,
+            *([None] if include_patient_name else []),
         ]
     yield [
         None,
@@ -318,6 +322,7 @@ def _production_csv_rows(report: ProductionReport) -> Iterable[list]:
         None,
         "period_total",
         report.missing_rate_count,
+        *([None] if include_patient_name else []),
     ]
 
 

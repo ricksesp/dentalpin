@@ -3671,6 +3671,7 @@
     "correctRate": "Popraw",
     "effectiveFrom": "Data obowiązywania",
     "correctRateWarning": "Poprawka wpłynie na prace od {date} do następnej zmiany.",
-    "duplicateRate": "Stawka dla tej daty już istnieje. W przypadku błędu popraw istniejący wpis."
+    "duplicateRate": "Stawka dla tej daty już istnieje. W przypadku błędu popraw istniejący wpis.",
+    "includePatientName": "Uwzględnij imię i nazwisko pacjenta w CSV"
   }
 }

@@ -3671,6 +3671,7 @@
     "correctRate": "Helyesbítés",
     "effectiveFrom": "Hatály kezdete",
     "correctRateWarning": "A helyesbítés a {date} utáni munkákra a következő változásig hat.",
-    "duplicateRate": "Ehhez a dátumhoz már tartozik százalék. Elírás esetén helyesbítse a meglévő tételt."
+    "duplicateRate": "Ehhez a dátumhoz már tartozik százalék. Elírás esetén helyesbítse a meglévő tételt.",
+    "includePatientName": "Páciens neve a CSV-fájlban"
   }
 }
