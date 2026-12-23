@@ -9,7 +9,11 @@ Routes mounted at `/api/v1/reports/`.
 `GET /payments/production-by-professional` delivers signed earned entries,
 grouped by professional, with CSV export. The database sorts entries within
 each group by date, patient or amount. Uses `reports.production.read`,
-granted to administrators by default. See the [API contract](../../../../docs/technical/reports/production-by-professional.md).
+granted to administrators by default. The same guard protects the percentage and
+laboratory routes under that path. See the [API contract](../../../../docs/technical/reports/production-by-professional.md).
+
+The settlement inputs use `reports.production.read` for reads and
+`reports.production.manage` for writes.
 
 ## Dependencies
 
@@ -71,7 +75,9 @@ and forwards its active date range.
 
 ## Gotchas
 
-- **Reads-only.** No writes from this module to other modules' tables.
+- **Settlement inputs.** Administrative writes go through the payment-owned
+  payout service. Production results are read live and computed from the
+  payment-owned formula.
 - **Per-line quote money goes through `budget.pricing`.** `BudgetItem.line_total`
   is before the quote's global discount; a per-line sum uses
   `allocate_global_discount` + `net_line_total` over the whole quote's items

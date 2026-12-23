@@ -12,14 +12,16 @@ export function useCurrency() {
   const { currentClinic } = useClinic()
   const { currentLocale } = useLocale()
 
-  function format(amount: number | string | null | undefined): string {
+  function format(amount: number | string | null | undefined, fractionDigits?: number): string {
     if (amount == null || amount === '') return '—'
     const value = typeof amount === 'string' ? Number(amount) : amount
     if (Number.isNaN(value)) return '—'
     const currency = currentClinic.value?.currency ?? 'EUR'
     return new Intl.NumberFormat(intlLocale(currentLocale.value), {
       style: 'currency',
-      currency
+      currency,
+      minimumFractionDigits: fractionDigits,
+      maximumFractionDigits: fractionDigits
     }).format(value)
   }
 

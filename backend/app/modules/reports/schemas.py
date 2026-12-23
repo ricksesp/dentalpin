@@ -405,6 +405,11 @@ class ProductionEntry(BaseModel):
     session_description: str | None
     teeth: list[int]
     amount: Decimal
+    percent: Decimal | None
+    lab_cost: Decimal
+    lab_share_borne: Decimal
+    payable: Decimal | None
+    has_rate: bool
 
 
 class ProductionTreatmentSubtotal(BaseModel):
@@ -417,6 +422,8 @@ class ProfessionalProduction(BaseModel):
     professional_id: UUID | None
     professional_name: str | None
     total: Decimal
+    payable: Decimal = Decimal("0.00")
+    missing_rate_count: int = 0
     treatments: list[ProductionTreatmentSubtotal]
     entries: list[ProductionEntry]
 
@@ -425,4 +432,6 @@ class ProductionReport(BaseModel):
     date_from: date
     date_to: date
     total: Decimal
+    payable: Decimal
+    missing_rate_count: int
     professionals: list[ProfessionalProduction]

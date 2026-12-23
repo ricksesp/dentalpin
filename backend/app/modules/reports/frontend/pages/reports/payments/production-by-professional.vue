@@ -14,12 +14,19 @@ interface ProductionEntry {
   session_description: string | null
   teeth: number[]
   amount: string
+  percent: string | null
+  lab_cost: string
+  lab_share_borne: string
+  payable: string | null
+  has_rate: boolean
 }
 
 interface ProductionGroup {
   professional_id: string | null
   professional_name: string | null
   total: string
+  payable: string
+  missing_rate_count: number
   treatments: Array<{ catalog_item_id: string | null, treatment_name: string | null, total: string }>
   entries: ProductionEntry[]
 }
@@ -28,6 +35,8 @@ interface ProductionReport {
   date_from: string
   date_to: string
   total: string
+  payable: string
+  missing_rate_count: number
   professionals: ProductionGroup[]
 }
 
@@ -47,6 +56,15 @@ const { currentClinic } = useClinic()
 const { can } = usePermissions()
 const api = useApi()
 const permitted = computed(() => can(PERMISSIONS.reports.productionRead))
+const canManage = computed(() => can(PERMISSIONS.reports.productionManage))
+const ratesOpen = ref(false)
+const labOpen = ref(false)
+const labEdit = shallowRef<{ workId: string, startAdding: boolean }>()
+function openLab(workId: string, startAdding = false) {
+  labEdit.value = { workId, startAdding }
+  labOpen.value = true
+}
+
 const today = clinicNow(currentClinic.value?.timezone)
 const monthStart = new Date(today.getFullYear(), today.getMonth(), 1)
 const validDate = (value: unknown) => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)
@@ -74,6 +92,7 @@ function directionLabel(direction: SortOrder) {
 const professionalNames = shallowRef(new Map<string, string | null>())
 const report = shallowRef<ProductionReport>()
 const loading = ref(false)
+let refreshPending = false
 const exporting = ref(false)
 const loadFailed = ref(false)
 const exportFailed = ref(false)
@@ -97,19 +116,37 @@ const groups = computed(() => (report.value?.professionals ?? []).filter(group =
 ))
 const total = computed(() => professional.value === 'all' ? report.value?.total : groups.value[0]?.total ?? '0')
 
+const payoutSummary = computed(() => professional.value === 'all' ? report.value : groups.value[0])
+const { format: formatCurrency } = useCurrency()
+
+function formatLabShare(value: string): string {
+  return formatCurrency(value, /\.\d{3}$/.test(value) ? 3 : undefined)
+}
+
+function formatPercent(value: string): string {
+  return new Intl.NumberFormat(intlLocale(locale.value), { style: 'percent', maximumFractionDigits: 2 })
+    .format(Number(value) / 100)
+}
+
 function formatDay(value: string): string {
   return parseDateOnly(value).toLocaleDateString(intlLocale(locale.value), { dateStyle: 'medium' })
 }
 
-async function loadReport(updateUrl = false) {
-  if (!permitted.value || invalidRange.value || loading.value) return
+async function loadReport(updateUrl = false, refreshApplied = false) {
+  if (!permitted.value || (!refreshApplied && invalidRange.value)) return
+  if (loading.value) {
+    refreshPending ||= refreshApplied
+    return
+  }
+  const dateFrom = refreshApplied ? report.value?.date_from ?? from.value : from.value
+  const dateTo = refreshApplied ? report.value?.date_to ?? to.value : to.value
   loading.value = true
   loadFailed.value = false
   exportFailed.value = false
-  const sortQuery = { sort: sort.value, order: order.value }
+  const sortQuery = refreshApplied ? appliedSort.value : { sort: sort.value, order: order.value }
   try {
     const { data } = await api.get<ApiResponse<ProductionReport>>(endpoint, {
-      query: { date_from: from.value, date_to: to.value, locale: locale.value, ...sortQuery },
+      query: { date_from: dateFrom, date_to: dateTo, locale: locale.value, ...sortQuery },
       errorToast: false
     })
     const names = new Map(professionalNames.value)
@@ -129,6 +166,10 @@ async function loadReport(updateUrl = false) {
     loadFailed.value = true
   } finally {
     loading.value = false
+    if (refreshPending) {
+      refreshPending = false
+      void loadReport(false, true)
+    }
   }
 }
 
@@ -173,7 +214,7 @@ onMounted(() => loadReport())
 </script>
 
 <template>
-  <div class="production-report mx-auto max-w-6xl space-y-5 p-4 md:p-6">
+  <div class="production-report mx-auto max-w-7xl space-y-5 p-4 md:p-6 print:space-y-2">
     <div class="print:hidden">
       <UButton
         to="/reports/payments"
@@ -192,10 +233,19 @@ onMounted(() => loadReport())
         {{ t('productionReport.title') }}
       </h1>
       <div
-        v-if="report && permitted"
+        v-if="permitted"
         class="flex flex-wrap gap-2 print:hidden"
       >
         <UButton
+          color="neutral"
+          variant="outline"
+          icon="i-lucide-percent"
+          @click="ratesOpen = true"
+        >
+          {{ t('productionReport.rates') }}
+        </UButton>
+        <UButton
+          v-if="report"
           color="neutral"
           variant="outline"
           icon="i-lucide-download"
@@ -206,6 +256,7 @@ onMounted(() => loadReport())
           {{ t('productionReport.export') }}
         </UButton>
         <UButton
+          v-if="report"
           color="neutral"
           variant="outline"
           icon="i-lucide-printer"
@@ -337,6 +388,15 @@ onMounted(() => loadReport())
               class="text-lg"
             />
           </div>
+          <div class="flex items-baseline gap-2">
+            <span class="text-sm text-muted">{{ t('productionReport.periodPayable') }}</span>
+            <Money
+              :value="payoutSummary?.payable ?? '0.00'"
+              signed
+              strong
+              class="text-lg"
+            />
+          </div>
         </div>
 
         <EmptyState
@@ -361,37 +421,82 @@ onMounted(() => loadReport())
                 strong
               />
             </div>
+            <div class="flex items-baseline gap-2">
+              <span class="text-sm text-muted">{{ t('productionReport.payableSubtotal') }}</span>
+              <Money
+                :value="group.payable"
+                signed
+                strong
+              />
+            </div>
           </header>
+          <p
+            v-if="group.missing_rate_count"
+            class="production-rate-warning flex items-center gap-2 border-t border-default bg-warning/10 px-4 py-2 text-sm text-warning"
+          >
+            <UIcon
+              name="i-lucide-triangle-alert"
+              class="size-4 shrink-0"
+            />
+            {{ t('productionReport.missingRate', { count: group.missing_rate_count }) }}
+          </p>
 
           <table class="production-table w-full table-fixed text-start text-sm">
             <thead>
-              <tr class="bg-elevated text-muted">
+              <tr class="bg-elevated text-xs text-muted">
                 <th
                   scope="col"
-                  class="w-[15%]"
+                  class="w-[9%]"
                 >
                   {{ t('productionReport.date') }}
                 </th>
                 <th
                   scope="col"
-                  class="w-[21%]"
+                  class="w-[13%]"
                 >
                   {{ t('productionReport.patient') }}
                 </th>
-                <th scope="col">
+                <th
+                  scope="col"
+                  class="w-[16%]"
+                >
                   {{ t('productionReport.treatment') }}
                 </th>
                 <th
                   scope="col"
-                  class="w-[9%]"
+                  class="w-[5%]"
                 >
                   {{ t('productionReport.tooth') }}
                 </th>
                 <th
                   scope="col"
-                  class="w-[14%] text-end"
+                  class="w-[8%] text-end"
                 >
                   {{ t('productionReport.amount') }}
+                </th>
+                <th
+                  scope="col"
+                  class="w-[10%] text-end"
+                >
+                  {{ t('productionReport.percent') }}
+                </th>
+                <th
+                  scope="col"
+                  class="w-[11%] text-end"
+                >
+                  {{ t('productionReport.lab') }}
+                </th>
+                <th
+                  scope="col"
+                  class="w-[11%] text-end"
+                >
+                  {{ t('productionReport.labShare') }}
+                </th>
+                <th
+                  scope="col"
+                  class="w-[9%] text-end"
+                >
+                  {{ t('productionReport.payable') }}
                 </th>
               </tr>
             </thead>
@@ -430,11 +535,67 @@ onMounted(() => loadReport())
                     signed
                   />
                 </td>
+                <td class="text-end">
+                  <span class="production-cell-label">{{ t('productionReport.percent') }}</span>
+                  {{ entry.has_rate && entry.percent !== null ? formatPercent(entry.percent) : '—' }}
+                </td>
+                <td class="text-end">
+                  <span class="production-cell-label">{{ t('productionReport.lab') }}</span>
+                  <span class="hidden print:inline">
+                    <Money
+                      :value="entry.lab_cost"
+                      signed
+                    />
+                  </span>
+                  <div class="flex flex-wrap items-center justify-start gap-x-1 sm:justify-end print:hidden">
+                    <button
+                      type="button"
+                      class="cursor-pointer rounded-sm underline decoration-dotted underline-offset-4 hover:text-primary focus-visible:outline-2 focus-visible:outline-primary"
+                      :title="t('productionReport.labEntries')"
+                      @click="openLab(entry.id)"
+                    >
+                      <Money
+                        :value="entry.lab_cost"
+                        signed
+                      />
+                    </button>
+                    <UButton
+                      v-if="canManage"
+                      icon="i-lucide-plus"
+                      size="xs"
+                      class="p-0.5"
+                      color="neutral"
+                      variant="ghost"
+                      :aria-label="t('productionReport.addLab')"
+                      :title="t('productionReport.addLab')"
+                      @click="openLab(entry.id, true)"
+                    />
+                  </div>
+                </td>
+                <td class="text-end">
+                  <span class="production-cell-label">{{ t('productionReport.labShare') }}</span>
+                  <span
+                    class="tnum production-signed"
+                    :class="{ 'text-[var(--color-danger-text)]': Number(entry.lab_share_borne) < 0 }"
+                  >{{ formatLabShare(entry.lab_share_borne) }}</span>
+                </td>
+                <td class="text-end font-semibold">
+                  <span class="production-cell-label">{{ t('productionReport.payable') }}</span>
+                  <Money
+                    v-if="entry.has_rate"
+                    :value="entry.payable"
+                    signed
+                  />
+                  <span
+                    v-else
+                    class="text-xs font-normal text-muted"
+                  >{{ t('productionReport.noRate') }}</span>
+                </td>
               </tr>
             </tbody>
           </table>
 
-          <div class="border-t border-default px-4 py-3">
+          <div class="production-treatment-subtotals border-t border-default px-4 py-3">
             <h3 class="mb-2 text-sm font-medium text-muted">
               {{ t('productionReport.treatmentSubtotals') }}
             </h3>
@@ -450,7 +611,26 @@ onMounted(() => loadReport())
             </dl>
           </div>
         </section>
+        <footer class="space-y-1 border-t border-default pt-3 text-sm text-muted">
+          <p>{{ t('productionReport.formula') }}</p>
+          <p>{{ t('productionReport.liveReminder') }}</p>
+        </footer>
       </template>
+
+      <ProductionRatesDialog
+        v-if="ratesOpen"
+        v-model:open="ratesOpen"
+        :endpoint="`${endpoint}/rates`"
+        :today="toISODate(today)"
+        @changed="loadReport(false, true)"
+      />
+      <ProductionLabDialog
+        v-if="labOpen && labEdit"
+        v-model:open="labOpen"
+        :endpoint="`${endpoint}/works/${labEdit.workId}/lab`"
+        :start-adding="labEdit.startAdding"
+        @changed="loadReport(false, true)"
+      />
     </template>
   </div>
 </template>
@@ -458,7 +638,7 @@ onMounted(() => loadReport())
 <style>
 .production-table th,
 .production-table td {
-  padding: 0.6rem 1rem;
+  padding: 0.6rem 0.375rem;
   overflow-wrap: anywhere;
 }
 .production-table th:not(.text-end) {
@@ -468,7 +648,7 @@ onMounted(() => loadReport())
   display: none;
 }
 
-@media screen and (max-width: 639px) {
+@media screen and (max-width: 767px) {
   .production-table,
   .production-table tbody {
     display: block;
@@ -498,6 +678,11 @@ onMounted(() => loadReport())
 }
 
 @media print {
+  @page production-settlement {
+    size: A4 landscape;
+    margin: 10mm;
+  }
+  html:has(.production-report),
   body:has(.production-report) {
     background: #fff;
   }
@@ -515,6 +700,7 @@ onMounted(() => loadReport())
     background: transparent !important;
   }
   .production-report {
+    page: production-settlement;
     max-width: none;
     padding: 0;
   }
@@ -527,15 +713,35 @@ onMounted(() => loadReport())
   .production-report .production-group {
     overflow: visible;
   }
+  .production-report .text-\[var\(--color-danger-text\)\] {
+    color: #a41626 !important;
+  }
+  .production-report > * {
+    margin-block-end: 0.4rem !important;
+  }
+  .production-report h1 {
+    font-size: 1.35rem;
+    line-height: 1.3;
+  }
+  .production-report .production-group header,
+  .production-report .production-period,
+  .production-report .production-treatment-subtotals {
+    padding-block: 0.3rem;
+  }
   .production-report .production-group header {
     break-after: avoid;
+  }
+  .production-report footer {
+    break-inside: avoid;
+    padding-top: 0.3rem;
   }
   .production-report tr {
     break-inside: avoid;
   }
   .production-table th,
   .production-table td {
-    padding: 0.3rem 0.45rem;
+    padding: 0.2rem 0.4rem;
+    line-height: 1.3;
   }
 }
 </style>

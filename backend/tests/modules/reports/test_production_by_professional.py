@@ -9,6 +9,7 @@ from uuid import UUID, uuid4
 import pytest
 import pytest_asyncio
 from httpx import AsyncClient
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import settings
@@ -21,6 +22,11 @@ from app.modules.odontogram.models import ToothRecord, Treatment, TreatmentTooth
 from app.modules.patients.models import Patient
 from app.modules.payments.events import on_session_completed, on_treatment_performed
 from app.modules.payments.models import PatientEarnedEntry, Payment, Refund
+from app.modules.payments.payout_models import (
+    ProductionLabEntry,
+    ProductionPayoutHistory,
+    ProfessionalPayoutRate,
+)
 
 ENDPOINT = "/api/v1/reports/payments/production-by-professional"
 SUMMARY = "/api/v1/payments/reports/by-professional"
@@ -265,7 +271,7 @@ async def test_filters_and_safe_csv(
     assert response.status_code == 200
     assert response.headers["content-disposition"].endswith('2026-01-14_2026-01-15.csv"')
     assert response.headers["cache-control"] == "no-store"
-    rows = list(csv.DictReader(io.StringIO(response.text), delimiter=";"))
+    rows = _csv_details(response.text, ";")
     assert len(rows) == 5
     assert list(rows[0]) == [
         "professional_id",
@@ -276,6 +282,13 @@ async def test_filters_and_safe_csv(
         "session",
         "teeth",
         "amount",
+        "percent",
+        "lab_cost",
+        "lab_share_borne",
+        "payable",
+        "has_rate",
+        "row_type",
+        "missing_rate_count",
     ]
     assert {r["patient_reference"] for r in rows} == {str(test_patient.id)}
     assert "'=Primera Demo" in {r["professional"] for r in rows}
@@ -295,7 +308,7 @@ async def test_filters_and_safe_csv(
         headers=auth_headers,
         params={**DATES, "format": "csv", "professional_id": "unassigned"},
     )
-    [row] = list(csv.DictReader(io.StringIO(only_unassigned.text)))
+    [row] = _csv_details(only_unassigned.text)
     assert row["professional_id"] == "unassigned"
     assert row["amount"] == "5.00"
 
@@ -470,7 +483,7 @@ async def test_production_row_sorting(
             ENDPOINT, headers=auth_headers, params={**params, "format": "csv"}
         )
         assert response.status_code == 200
-        rows = list(csv.DictReader(io.StringIO(response.text)))
+        rows = _csv_details(response.text)
         assert [
             (r["professional_id"], r["patient_reference"], r["amount"], r["session"]) for r in rows
         ] == [
@@ -483,3 +496,384 @@ async def test_production_row_sorting(
             for g in groups
             for e in g["entries"]
         ]
+
+
+def _csv_details(contents: str, separator: str = ",") -> list[dict]:
+    return [
+        row
+        for row in csv.DictReader(io.StringIO(contents), delimiter=separator)
+        if row["row_type"] == "entry"
+    ]
+
+
+@pytest.mark.asyncio
+async def test_production_manage_permission(
+    db_session: AsyncSession,
+    client: AsyncClient,
+    auth_headers: dict[str, str],
+    test_clinic: Clinic,
+    production: tuple[User, User, Treatment, BudgetItem],
+    monkeypatch: pytest.MonkeyPatch,
+):
+    monkeypatch.setattr(settings, "RBAC_FROM_DB", True)
+    await seed_rbac(db_session)
+    first, _, _, _ = production
+    report = await client.get(ENDPOINT, headers=auth_headers, params=DATES)
+    work = next(
+        entry["id"]
+        for group in report.json()["data"]["professionals"]
+        if group["professional_id"] == str(first.id)
+        for entry in group["entries"]
+    )
+    rates = ENDPOINT + "/rates"
+    lab = f"{ENDPOINT}/works/{work}/lab"
+    role_users = {}
+    for name, permissions in (
+        ("production-reader", ["reports.production.read"]),
+        ("production-manager", ["reports.production.read", "reports.production.manage"]),
+    ):
+        response = await client.post(
+            "/api/v1/roles", headers=auth_headers, json={"name": name, "permissions": permissions}
+        )
+        assert response.status_code == 201
+        role_users[name] = await _member(db_session, test_clinic.id, name, name)
+    denied = [first]
+    for name in ("assistant", "receptionist"):
+        denied.append(await _member(db_session, test_clinic.id, name, name))
+    await db_session.commit()
+    for member in denied:
+        for path in (rates, lab):
+            assert (await client.get(path, headers=_headers(member))).status_code == 403
+            assert (await client.post(path, headers=_headers(member), json={})).status_code == 403
+
+    reader = _headers(role_users["production-reader"])
+    manager = _headers(role_users["production-manager"])
+    for headers in (reader, manager, auth_headers):
+        for path in (rates, lab):
+            assert (await client.get(path, headers=headers)).status_code == 200
+    rate_data = {
+        "professional_id": str(first.id),
+        "effective_from": "2026-01-14",
+        "percent": "45.00",
+    }
+    for path, payload in ((rates, rate_data), (lab, {"amount": "5.00"})):
+        assert (await client.post(path, headers=reader, json=payload)).status_code == 403
+    rate = await client.post(rates, headers=manager, json=rate_data)
+    entry = await client.post(lab, headers=manager, json={"amount": "5.00"})
+    assert rate.status_code == entry.status_code == 201
+    rate_path = rates + "/" + rate.json()["data"]["id"]
+    entry_path = lab + "/" + entry.json()["data"]["id"]
+    for path, payload in ((rate_path, {"percent": "40.00"}), (entry_path, {"amount": "7.00"})):
+        assert (await client.patch(path, headers=reader, json=payload)).status_code == 403
+        assert (await client.patch(path, headers=manager, json=payload)).status_code == 200
+    assert (await client.delete(entry_path, headers=reader)).status_code == 403
+    assert (await client.delete(entry_path, headers=manager)).status_code == 204
+
+
+@pytest.mark.asyncio
+async def test_production_settlement_dates_reassignment_and_csv(
+    client: AsyncClient,
+    auth_headers: dict[str, str],
+    db_session: AsyncSession,
+    test_patient: Patient,
+    test_clinic: Clinic,
+    production: tuple[User, User, Treatment, BudgetItem],
+):
+    first, second, _, _ = production
+    rates = ENDPOINT + "/rates"
+
+    async def create_rate(professional, effective, percent, status=201):
+        response = await client.post(
+            rates,
+            headers=auth_headers,
+            json={
+                "professional_id": str(professional.id),
+                "effective_from": effective,
+                "percent": percent,
+            },
+        )
+        assert response.status_code == status, response.text
+        return response.json()
+
+    async def get_report():
+        response = await client.get(
+            ENDPOINT,
+            headers=auth_headers,
+            params={
+                **DATES,
+                "date_from": "2026-01-13",
+                "sort": "amount",
+            },
+        )
+        assert response.status_code == 200, response.text
+        report = response.json()["data"]
+        entries = {e["id"]: e for g in report["professionals"] for e in g["entries"]}
+        return report, entries
+
+    work_before = PatientEarnedEntry(
+        clinic_id=test_clinic.id,
+        patient_id=test_patient.id,
+        treatment_id=uuid4(),
+        amount=Decimal("500.00"),
+        performed_at=datetime(2026, 1, 15, 5, 59, tzinfo=UTC),
+        professional_id=first.id,
+        source_event="odontogram.treatment.performed",
+    )
+    work_after = PatientEarnedEntry(
+        clinic_id=test_clinic.id,
+        patient_id=test_patient.id,
+        treatment_id=uuid4(),
+        amount=Decimal("500.00"),
+        performed_at=datetime(2026, 1, 15, 6, 0, tzinfo=UTC),
+        professional_id=first.id,
+        source_event="odontogram.treatment.performed",
+    )
+    db_session.add_all([work_before, work_after])
+    await db_session.commit()
+    before = str(work_before.id)
+    after = str(work_after.id)
+
+    report, entries = await get_report()
+    assert report["missing_rate_count"] == len(entries)
+    assert all(not e["has_rate"] and e["payable"] is None for e in entries.values())
+    assert Decimal(report["payable"]) == 0
+
+    await create_rate(first, "2026-01-14", "40.00")
+    future = (await create_rate(first, "2026-01-20", "90.00"))["data"]
+    _, entries = await get_report()
+    assert entries[before]["performed_date"] == "2026-01-14"
+    assert entries[before]["payable"] == entries[after]["payable"] == "200.00"
+
+    rate = (await create_rate(first, "2026-01-15", "50.00"))["data"]
+    await create_rate(first, "2026-01-15", "51.00", 409)
+    await create_rate(first, "2026-01-16", "100.01", 422)
+    await create_rate(first, "2026-01-16", "12.345", 422)
+    await create_rate(second, "2026-01-14", "0.00")
+    api = await client.get(rates, headers=auth_headers)
+    assert api.status_code == 200
+    history = next(item for item in api.json()["data"] if item["professional_id"] == str(first.id))
+    assert [r["id"] for r in history["rates"]][:2] == [future["id"], rate["id"]]
+
+    _, entries = await get_report()
+    assert entries[before]["percent"] == "40.00"
+    assert entries[before]["payable"] == "200.00"
+    assert entries[after]["percent"] == "50.00"
+    assert entries[after]["payable"] == "250.00"
+
+    correction = await client.patch(
+        f"{rates}/{rate['id']}", json={"percent": "60.00"}, headers=auth_headers
+    )
+    assert correction.status_code == 200
+    corrected = correction.json()["data"]
+    assert corrected["effective_from"] == rate["effective_from"]
+    assert corrected["updated_by"] == rate["created_by"]
+    assert corrected["updated_at"]
+    audit = (
+        await db_session.scalars(
+            select(ProductionPayoutHistory)
+            .where(
+                ProductionPayoutHistory.clinic_id == test_clinic.id,
+                ProductionPayoutHistory.target_id == UUID(rate["id"]),
+            )
+            .order_by(ProductionPayoutHistory.changed_at)
+        )
+    ).all()
+    assert [(a.action, a.previous_state, a.new_state) for a in audit] == [
+        ("created", None, {"percent": "50.00"}),
+        ("corrected", {"percent": "50.00"}, {"percent": "60.00"}),
+    ]
+    assert all(str(a.changed_by) == rate["created_by"] and a.changed_at for a in audit)
+    _, entries = await get_report()
+    assert entries[after]["payable"] == "300.00"
+    assert entries[before]["payable"] == "200.00"
+
+    work_after.professional_id = second.id
+    await db_session.commit()
+    report, entries = await get_report()
+    assert entries[after]["has_rate"] is True
+    assert entries[after]["payable"] == "0.00"
+    assert entries[before]["payable"] == "200.00"
+    assert report["missing_rate_count"] == 2  # unassigned and before the first effective date
+    response = await client.get(
+        ENDPOINT,
+        headers=auth_headers,
+        params={
+            **DATES,
+            "date_from": "2026-01-13",
+            "sort": "amount",
+            "format": "csv",
+        },
+    )
+    rows = list(csv.DictReader(io.StringIO(response.text)))
+    assert {"percent", "lab_cost", "lab_share_borne", "payable", "has_rate"} <= rows[0].keys()
+    assert "patient_name" not in rows[0]
+    assert sum(
+        Decimal(r["payable"]) for r in rows if r["row_type"] == "entry" and r["has_rate"] == "true"
+    ) == Decimal(report["payable"])
+    assert rows[-1]["row_type"] == "period_total"
+    assert rows[-1]["payable"] == report["payable"]
+    assert int(rows[-1]["missing_rate_count"]) == report["missing_rate_count"]
+    for row, group in zip(
+        (r for r in rows if r["row_type"] == "professional_total"),
+        report["professionals"],
+        strict=True,
+    ):
+        assert row["professional_id"] == (group["professional_id"] or "unassigned")
+        assert row["payable"] == group["payable"]
+        assert int(row["missing_rate_count"]) == group["missing_rate_count"]
+
+
+@pytest.mark.asyncio
+async def test_production_laboratory_entries_audit_and_isolation(
+    client: AsyncClient,
+    auth_headers: dict[str, str],
+    db_session: AsyncSession,
+    test_patient: Patient,
+    test_clinic: Clinic,
+    production: tuple[User, User, Treatment, BudgetItem],
+):
+    first, _, _, _ = production
+    other = Clinic(name="SYNTH-Tenant-B", tax_id="SYNTH-LAB-B")
+    db_session.add(other)
+    await db_session.flush()
+    other_admin = await _member(db_session, other.id, "Admin B", "admin")
+    work = PatientEarnedEntry(
+        clinic_id=test_clinic.id,
+        patient_id=test_patient.id,
+        treatment_id=uuid4(),
+        amount=Decimal("40.00"),
+        performed_at=START,
+        professional_id=first.id,
+        source_event="odontogram.treatment.performed",
+    )
+    session = PatientEarnedEntry(
+        clinic_id=test_clinic.id,
+        patient_id=test_patient.id,
+        treatment_id=work.treatment_id,
+        source_session_id=uuid4(),
+        amount=Decimal("40.00"),
+        performed_at=START,
+        professional_id=first.id,
+        source_event="treatment_plan.item_session_completed",
+    )
+    borrowed = ProductionLabEntry(
+        clinic_id=other.id,
+        treatment_id=work.treatment_id,
+        amount=Decimal("99.00"),
+        created_by=other_admin.id,
+    )
+    db_session.add_all([work, session, borrowed])
+    await db_session.commit()
+    url = f"{ENDPOINT}/works/{work.id}/lab"
+    session_url = f"{ENDPOINT}/works/{session.id}/lab"
+    response = await client.post(
+        ENDPOINT + "/rates",
+        headers=auth_headers,
+        json={
+            "professional_id": str(first.id),
+            "effective_from": "2026-01-01",
+            "percent": "40",
+        },
+    )
+    assert response.status_code == 201
+    rate_id = response.json()["data"]["id"]
+
+    for method, path, body in (
+        ("GET", url, None),
+        ("GET", ENDPOINT + "/rates", None),
+        ("POST", url, {"amount": 1}),
+        ("PATCH", f"{url}/{borrowed.id}", {"amount": 1}),
+        ("DELETE", f"{url}/{borrowed.id}", None),
+        ("PATCH", f"{ENDPOINT}/rates/{rate_id}", {"percent": 1}),
+    ):
+        response = await client.request(method, path, headers=_headers(first), json=body)
+        assert response.status_code == 403
+    for method, path, headers, body in (
+        ("POST", f"{ENDPOINT}/works/{uuid4()}/lab", auth_headers, {"amount": 1}),
+        ("GET", url, _headers(other_admin), None),
+        ("PATCH", f"{url}/{borrowed.id}", auth_headers, {"amount": 1}),
+        ("DELETE", f"{url}/{borrowed.id}", auth_headers, None),
+        ("PATCH", f"{ENDPOINT}/rates/{rate_id}", _headers(other_admin), {"percent": 1}),
+        (
+            "POST",
+            ENDPOINT + "/rates",
+            _headers(other_admin),
+            {
+                "professional_id": str(first.id),
+                "effective_from": "2026-01-01",
+                "percent": "5",
+            },
+        ),
+    ):
+        response = await client.request(method, path, headers=headers, json=body)
+        assert response.status_code == 404
+
+    async def add(path, amount, note=None):
+        response = await client.post(
+            path, headers=auth_headers, json={"amount": amount, "note": note}
+        )
+        assert response.status_code == 201, response.text
+        return response.json()["data"]
+
+    charge = await add(url, "51.00", "Lab Demo")
+    credit = await add(url, "-5.00", "Synthetic credit")
+    await add(session_url, "0.01")
+    response = await client.patch(
+        f"{url}/{charge['id']}", headers=auth_headers, json={"amount": "50.00", "note": "Lab Demo"}
+    )
+    assert response.status_code == 200
+    assert response.json()["data"]["updated_by"] == charge["created_by"]
+    response = await client.get(url, headers=auth_headers)
+    assert response.json()["data"]["total"] == "45.00"
+    assert {e["id"] for e in response.json()["data"]["entries"]} == {charge["id"], credit["id"]}
+    assert (
+        await client.patch(
+            f"{session_url}/{charge['id']}", headers=auth_headers, json={"amount": 0}
+        )
+    ).status_code == 404
+
+    async def get_entries():
+        response = await client.get(ENDPOINT, headers=auth_headers, params=DATES)
+        return {e["id"]: e for g in response.json()["data"]["professionals"] for e in g["entries"]}
+
+    entries = await get_entries()
+    assert entries[str(work.id)]["lab_cost"] == "45.00"
+    assert entries[str(work.id)]["lab_share_borne"] == "22.50"
+    assert entries[str(work.id)]["payable"] == "-6.50"
+    assert entries[str(session.id)]["lab_share_borne"] == "0.005"
+
+    assert (await client.delete(f"{url}/{charge['id']}", headers=auth_headers)).status_code == 204
+    assert (await client.delete(f"{url}/{charge['id']}", headers=auth_headers)).status_code == 404
+    assert (
+        await client.patch(f"{url}/{charge['id']}", headers=auth_headers, json={"amount": 0})
+    ).status_code == 404
+    assert (await client.get(url, headers=auth_headers)).json()["data"]["total"] == "-5.00"
+    assert (await get_entries())[str(work.id)]["payable"] == "18.50"
+
+    deleted = await db_session.get(ProductionLabEntry, UUID(charge["id"]))
+    assert deleted.deleted_at and str(deleted.deleted_by) == charge["created_by"]
+    records = (
+        await db_session.scalars(
+            select(ProductionPayoutHistory)
+            .where(
+                ProductionPayoutHistory.clinic_id == test_clinic.id,
+                ProductionPayoutHistory.target_id == deleted.id,
+            )
+            .order_by(ProductionPayoutHistory.changed_at)
+        )
+    ).all()
+    assert [r.action for r in records] == ["created", "updated", "deleted"]
+    assert [r.previous_state["amount"] if r.previous_state else None for r in records] == [
+        None,
+        "51.00",
+        "50.00",
+    ]
+    assert [r.new_state["amount"] for r in records] == ["51.00", "50.00", "50.00"]
+    assert records[-1].new_state["deleted"] is True
+    assert borrowed.deleted_at is None and borrowed.amount == Decimal("99.00")
+    assert (
+        await db_session.scalar(
+            select(ProfessionalPayoutRate.id).where(ProfessionalPayoutRate.clinic_id == other.id)
+        )
+        is None
+    )

@@ -46,7 +46,7 @@ Maintained by `backend/scripts/generate_catalogs.py`. CI fails if a manifest cha
 | `patients` | 0.1.0 | official | — | auto | no | 2 | 4 | 0 | yes |
 | `patients_clinical` | 0.1.0 | official | patients | auto | no | 4 | 1 | 0 | yes |
 | `payment_gateways` | 0.1.0 | official | patients, budget, payments | manual | yes | 0 | 0 | 0 | no |
-| `payments` | 0.1.0 | official | patients, budget | auto | no | 4 | 3 | 4 | yes |
+| `payments` | 0.2.0 | official | patients, budget | auto | no | 4 | 3 | 4 | yes |
 | `payroll` | 0.1.0 | official | — | manual | yes | 3 | 2 | 0 | yes |
 | `periodontogram` | 0.1.0 | official | patients, odontogram | manual | yes | 2 | 1 | 2 | yes |
 | `prescriptions` | 0.1.0 | official | patients, patients_clinical, medical_reference | manual | yes | 3 | 2 | 0 | yes |
@@ -54,7 +54,7 @@ Maintained by `backend/scripts/generate_catalogs.py`. CI fails if a manifest cha
 | `razorpay` | 0.1.0 | official | payment_gateways | manual | yes | 2 | 0 | 0 | yes |
 | `recall_reminders` | 0.1.0 | community | recalls, notifications, patients | manual | yes | 0 | 0 | 1 | yes |
 | `recalls` | 0.1.0 | official | patients, agenda | auto | yes | 3 | 4 | 7 | yes |
-| `reports` | 0.2.0 | official | patients, agenda, catalog, odontogram, budget, billing, payments, treatment_plan | auto | no | 7 | 0 | 0 | yes |
+| `reports` | 0.2.0 | official | patients, agenda, catalog, odontogram, budget, billing, payments, treatment_plan | auto | no | 8 | 0 | 0 | yes |
 | `schedules` | 0.1.0 | official | agenda | auto | yes | 8 | 0 | 4 | yes |
 | `sdi_it` | 0.1.0 | official | billing | manual | yes | 4 | 0 | 0 | yes |
 | `sistema_ts` | 0.1.0 | official | billing, patients, catalog, payments | manual | yes | 6 | 0 | 0 | yes |
@@ -921,7 +921,7 @@ Provider-neutral payment gateway contract, registry, and PaymentRequest lifecycl
 - **Events consumed:** —
 - **Module CLAUDE.md:** [`backend/app/modules/payment_gateways/CLAUDE.md`](../backend/app/modules/payment_gateways/CLAUDE.md)
 
-### `payments` — v0.1.0
+### `payments` — v0.2.0
 
 Patient-centric collections, allocations to budgets / on-account, refunds, patient ledger, and dental payment reports.
 
@@ -1105,6 +1105,7 @@ Cross-module reporting: billing, budgets, scheduling.
   - `reports.financial.read`
   - `reports.operational.read`
   - `reports.patient_stats.read`
+  - `reports.production.manage`
   - `reports.production.read`
   - `reports.scheduling.read`
 - **Events emitted:** —

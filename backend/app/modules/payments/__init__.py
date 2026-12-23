@@ -34,13 +34,14 @@ from .models import (
     PaymentHistory,
     Refund,
 )
+from .payout_models import ProductionLabEntry, ProductionPayoutHistory, ProfessionalPayoutRate
 from .router import router
 
 
 class PaymentsModule(BaseModule):
     manifest = {
         "name": "payments",
-        "version": "0.1.0",
+        "version": "0.2.0",
         "summary": (
             "Patient-centric collections, allocations to budgets / on-account, "
             "refunds, patient ledger, and dental payment reports."
@@ -77,7 +78,16 @@ class PaymentsModule(BaseModule):
     }
 
     def get_models(self) -> list:
-        return [Payment, PaymentAllocation, Refund, PatientEarnedEntry, PaymentHistory]
+        return [
+            Payment,
+            PaymentAllocation,
+            Refund,
+            PatientEarnedEntry,
+            PaymentHistory,
+            ProfessionalPayoutRate,
+            ProductionLabEntry,
+            ProductionPayoutHistory,
+        ]
 
     def get_router(self) -> APIRouter:
         return router

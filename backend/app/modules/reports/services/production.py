@@ -6,7 +6,7 @@ from decimal import Decimal
 from typing import Literal
 from uuid import UUID
 
-from sqlalchemy import and_, case, func, literal_column, select
+from sqlalchemy import Date, and_, case, cast, func, literal_column, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import InstrumentedAttribute
 from sqlalchemy.sql import ColumnElement
@@ -18,6 +18,8 @@ from app.modules.catalog.models import TreatmentCatalogItem
 from app.modules.odontogram.models import Treatment, TreatmentTooth
 from app.modules.patients.models import Patient
 from app.modules.payments.models import PatientEarnedEntry
+from app.modules.payments.payout_formula import compute_payable, lab_share_borne
+from app.modules.payments.payout_models import ProductionLabEntry, ProfessionalPayoutRate
 
 from ..schemas import (
     ProductionEntry,
@@ -68,6 +70,31 @@ class ProductionReportService:
             .correlate(entry)
             .scalar_subquery()
         )
+        rate = ProfessionalPayoutRate
+        percent = (
+            select(rate.percent)
+            .where(
+                rate.clinic_id == clinic_id,
+                rate.professional_id == entry.professional_id,
+                rate.effective_from <= cast(func.timezone(zone.key, entry.performed_at), Date),
+            )
+            .order_by(rate.effective_from.desc())
+            .limit(1)
+            .correlate(entry)
+            .scalar_subquery()
+        )
+        lab = ProductionLabEntry
+        lab_cost = (
+            select(func.coalesce(func.sum(lab.amount), Decimal("0.00")))
+            .where(
+                lab.clinic_id == clinic_id,
+                lab.treatment_id == entry.treatment_id,
+                lab.source_session_id.is_not_distinct_from(entry.source_session_id),
+                lab.deleted_at.is_(None),
+            )
+            .correlate(entry)
+            .scalar_subquery()
+        )
         direction = order or ("desc" if sort == "amount" else "asc")
         if sort == "patient":
             last_name = _patient_sort_name(Patient.last_name)
@@ -96,6 +123,8 @@ class ProductionReportService:
                 User.first_name.label("professional_first_name"),
                 User.last_name.label("professional_last_name"),
                 teeth.label("teeth"),
+                percent.label("percent"),
+                lab_cost.label("lab_cost"),
             )
             .outerjoin(
                 Patient, and_(Patient.id == entry.patient_id, Patient.clinic_id == clinic_id)
@@ -167,6 +196,11 @@ class ProductionReportService:
             subtotal.total += earned.amount
             subtotals[key][subtotal_key] = (min(first_position, position), subtotal)
             group.total += earned.amount
+            payable = compute_payable(earned.amount, row.percent, row.lab_cost)
+            if payable is None:
+                group.missing_rate_count += 1
+            else:
+                group.payable += payable
             group.entries.append(
                 ProductionEntry(
                     id=earned.id,
@@ -181,6 +215,11 @@ class ProductionReportService:
                     session_description=earned.description,
                     teeth=sorted(row.teeth or []),
                     amount=earned.amount,
+                    percent=row.percent,
+                    lab_cost=row.lab_cost,
+                    lab_share_borne=lab_share_borne(row.lab_cost),
+                    payable=payable,
+                    has_rate=row.percent is not None,
                 )
             )
         # Keep subtotal order based on the first chronological occurrence.
@@ -193,4 +232,6 @@ class ProductionReportService:
             date_to=date_to,
             professionals=list(groups.values()),
             total=sum((group.total for group in groups.values()), Decimal("0")),
+            payable=sum((group.payable for group in groups.values()), Decimal("0.00")),
+            missing_rate_count=sum(group.missing_rate_count for group in groups.values()),
         )

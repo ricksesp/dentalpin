@@ -4,11 +4,19 @@ screen: production_by_professional
 route: /reports/payments/production-by-professional
 related_endpoints:
   - GET /api/v1/reports/payments/production-by-professional
+  - GET /api/v1/reports/payments/production-by-professional/rates
+  - POST /api/v1/reports/payments/production-by-professional/rates
+  - PATCH /api/v1/reports/payments/production-by-professional/rates/{rate_id}
+  - GET /api/v1/reports/payments/production-by-professional/works/{work_id}/lab
+  - POST /api/v1/reports/payments/production-by-professional/works/{work_id}/lab
+  - PATCH /api/v1/reports/payments/production-by-professional/works/{work_id}/lab/{entry_id}
+  - DELETE /api/v1/reports/payments/production-by-professional/works/{work_id}/lab/{entry_id}
 related_permissions:
   - reports.production.read
+  - reports.production.manage
 related_paths:
   - backend/app/modules/reports/frontend/pages/reports/payments/production-by-professional.vue
-last_verified_commit: eb40d31b
+last_verified_commit: 0000000
 ---
 
 # Producción por profesional
@@ -37,3 +45,27 @@ disponible para quienes tienen permiso de lectura de producción. Los administra
 La producción se toma del importe registrado al realizar el trabajo, incluidos
 los descuentos ya aplicados. Las devoluciones y rectificativas no cambian
 el total del informe.
+
+
+## Calcular el importe a pagar
+
+1. Abre **Porcentajes de profesionales**, elige el profesional y pulsa **Nuevo
+   porcentaje**. Indica el porcentaje y la **Fecha de efecto**. El historial
+   muestra desde cuándo se aplica cada valor. Usa **Corregir** para una errata.
+   Corregir una fecha ya guardada modifica los trabajos desde esa fecha hasta
+   el siguiente cambio.
+2. Pulsa el importe en **Laboratorio** para abrir los apuntes de esa fila. El
+   botón **+** abre el formulario para añadir uno. Puedes editar o borrar un
+   apunte y revisar su total en el diálogo. Introduce los abonos como importes
+   negativos y mantén la nota libre de datos de pacientes.
+3. Revisa **Mitad del laboratorio** y **A pagar**. El importe a pagar aplica
+   el porcentaje al importe del trabajo y resta la mitad del laboratorio. El
+   resultado se redondea a céntimos en cada fila. Un resultado negativo
+   aparece en rojo. Las filas sin porcentaje muestran un aviso y quedan fuera
+   de los subtotales a pagar.
+4. Guarda el **CSV** al pagar. El informe está en vivo y una corrección
+   posterior puede cambiar el resultado. Los subtotales por profesional y
+   el total del periodo aparecen al final del CSV. **Imprimir** incluye las
+   columnas del cálculo.
+
+Para añadir o corregir porcentajes y gestionar apuntes de laboratorio hace falta el permiso de gestión de producción.

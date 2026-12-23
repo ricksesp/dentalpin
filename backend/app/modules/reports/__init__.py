@@ -82,6 +82,7 @@ class ReportsModule(BaseModule):
             "billing.read",  # View billing reports
             "budgets.read",  # View budget reports
             "production.read",  # View production reports
+            "production.manage",  # Manage payout rates and laboratory entries
             "scheduling.read",  # View scheduling reports
             "financial.read",  # Outstanding aging + issued trend (invoice axis)
             "patient_stats.read",  # Patient demographics family (next)

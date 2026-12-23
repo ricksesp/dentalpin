@@ -45,7 +45,10 @@ and "last first" both work (ILIKE, LIKE wildcards escaped via
 
 The detailed [production report](../../../../docs/technical/reports/production-by-professional.md)
 is served by `reports`, which can read strictly linked invoice status under
-its existing billing dependency.
+its existing billing dependency. Payments owns the effective-dated payout
+rates, lab entries, their append-only history, and the per-row Decimal formula.
+The report invokes the payment-owned service for administrative changes. See
+[production settlement storage](../../../../docs/technical/payments/production-payout.md).
 
 ## Dependencies
 

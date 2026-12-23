@@ -16,6 +16,7 @@ from app.core.csv_safety import csv_row
 from app.core.schemas import ApiResponse
 from app.database import get_db
 
+from .payout_router import router as payout_router
 from .schemas import (
     AgeBand,
     AgingBucket,
@@ -64,6 +65,7 @@ from .services import (
 from .services.production import ProductionOrder, ProductionReportService, ProductionSort
 
 router = APIRouter(tags=["reports"])
+router.include_router(payout_router)
 
 
 # ============================================================================
@@ -243,21 +245,15 @@ async def get_production_by_professional(
                 "session",
                 "teeth",
                 "amount",
+                "percent",
+                "lab_cost",
+                "lab_share_borne",
+                "payable",
+                "has_rate",
+                "row_type",
+                "missing_rate_count",
             ],
-            (
-                [
-                    group.professional_id or "unassigned",
-                    group.professional_name,
-                    entry.performed_date,
-                    entry.patient_reference,
-                    entry.treatment_name,
-                    entry.session_description,
-                    ", ".join(map(str, entry.teeth)),
-                    entry.amount,
-                ]
-                for group in report.professionals
-                for entry in group.entries
-            ),
+            _production_csv_rows(report),
             separator=separator,
             decimal_separator=decimal_separator,
         )
@@ -265,6 +261,64 @@ async def get_production_by_professional(
         return csv_response
     response.headers["Cache-Control"] = "no-store"
     return ApiResponse(data=report)
+
+
+def _production_csv_rows(report: ProductionReport) -> Iterable[list]:
+    # Preserve the order of the BY1b work rows. Tagged totals follow the detail.
+    for group in report.professionals:
+        for entry in group.entries:
+            yield [
+                group.professional_id or "unassigned",
+                group.professional_name,
+                entry.performed_date,
+                entry.patient_reference,
+                entry.treatment_name,
+                entry.session_description,
+                ", ".join(map(str, entry.teeth)),
+                entry.amount,
+                entry.percent,
+                entry.lab_cost,
+                entry.lab_share_borne,
+                entry.payable,
+                str(entry.has_rate).lower(),
+                "entry",
+                None,
+            ]
+    for group in report.professionals:
+        yield [
+            group.professional_id or "unassigned",
+            group.professional_name,
+            None,
+            None,
+            None,
+            None,
+            None,
+            group.total,
+            None,
+            None,
+            None,
+            group.payable,
+            None,
+            "professional_total",
+            group.missing_rate_count,
+        ]
+    yield [
+        None,
+        None,
+        None,
+        None,
+        None,
+        None,
+        None,
+        report.total,
+        None,
+        None,
+        None,
+        report.payable,
+        None,
+        "period_total",
+        report.missing_rate_count,
+    ]
 
 
 # ============================================================================
