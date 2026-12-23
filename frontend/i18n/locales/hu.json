@@ -40,10 +40,12 @@
       "lab": "Labor",
       "financials": "Pénzügyek",
       "inventory": "Készlet",
-      "practice": "Rendelő"
+      "practice": "Rendelő",
+      "professionals": "Szakemberek"
     },
     "toggleSidebar": "Oldalsáv be/ki",
-    "documents": "Dokumentumok"
+    "documents": "Dokumentumok",
+    "productionAndPayout": "Teljesítmény és elszámolás"
   },
   "mfa": {
     "title": "Kétfaktoros hitelesítés",

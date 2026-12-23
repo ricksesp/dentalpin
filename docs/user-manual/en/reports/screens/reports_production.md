@@ -13,7 +13,7 @@ last_verified_commit: eb40d31b
 
 # Production by professional
 
-Open **Reports → Payments → Production by professional**. The report is
+Open **Professionals → Production & payout** in the sidebar, or open **Reports → Payments → Production by professional**. The report is
 available to users with the production read permission, granted to administrators by default.
 
 ![Production report with synthetic data](../../../../screenshots/reports/production-by-professional-en.png)

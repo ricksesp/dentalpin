@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- feat(#1852): move the **Reassign professional** sidebar entry from section `clinical` to `professionals` (keeping `clinical.performer.reassign` unchanged).
 - feat(#1818): allow reassigning the professional of performed treatments individually (`PATCH /treatments/{id}/performer`) and in bulk (`GET /performed-treatments`, `POST /treatments/reassign-performer`, max 200 items, atomic). Operates at the earned production row granularity (`(treatment_id, source_session_id)`): single-shot treatments update `Treatment.performed_by` and the NULL-session row; multi-session plan items (including orthodontics) update only the targeted session row without touching `Treatment.performed_by`, sibling sessions, `performed_recorded_by`, or `completed_by`. Works on invoiced treatments without altering amounts. Gated by new core permission `clinical.performer.reassign` (outside `odontogram.*`, admin-only by default). Publishes `odontogram.treatment.performer_changed` transactionally for `payments` and `patient_timeline`.
 
 - fix(#1818): the "Change professional" panel in the treatment detail starts empty ("Select professional") when the recorded performer is not a professional, instead of showing a raw user id, and saving requires choosing one. When the recorded performer is a professional they stay pre-selected.

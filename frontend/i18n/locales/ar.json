@@ -36,14 +36,16 @@
       "lab": "المختبر",
       "financials": "المالية",
       "inventory": "المخزون",
-      "practice": "العيادة"
+      "practice": "العيادة",
+      "professionals": "الأخصائيون"
     },
     "toggleSidebar": "إظهار/إخفاء الشريط الجانبي",
     "inventory": "المخزون",
     "journal": "سجل النشاط",
     "staffTasks": "مهام الفريق",
     "treatmentConsumables": "مستهلكات العلاج",
-    "documents": "المستندات"
+    "documents": "المستندات",
+    "productionAndPayout": "الإنتاج والمستحقات"
   },
   "mfa": {
     "title": "المصادقة الثنائية",

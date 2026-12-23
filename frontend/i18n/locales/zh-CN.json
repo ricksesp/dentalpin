@@ -40,10 +40,12 @@
       "lab": "技工",
       "financials": "财务",
       "inventory": "库存",
-      "practice": "诊所运营"
+      "practice": "诊所运营",
+      "professionals": "医生"
     },
     "toggleSidebar": "切换侧边栏",
-    "documents": "文档"
+    "documents": "文档",
+    "productionAndPayout": "业绩与结算"
   },
   "mfa": {
     "title": "双因素认证",

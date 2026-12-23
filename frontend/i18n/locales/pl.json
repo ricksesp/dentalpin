@@ -40,10 +40,12 @@
       "lab": "Lab",
       "financials": "Finanse",
       "inventory": "Magazyn",
-      "practice": "Gabinet"
+      "practice": "Gabinet",
+      "professionals": "Lekarze"
     },
     "toggleSidebar": "Przełącz pasek boczny",
-    "documents": "Dokumenty"
+    "documents": "Dokumenty",
+    "productionAndPayout": "Produkcja i rozliczenia"
   },
   "mfa": {
     "title": "Uwierzytelnianie dwuskładnikowe",

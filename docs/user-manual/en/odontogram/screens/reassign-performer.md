@@ -16,7 +16,7 @@ last_verified_commit: acdbe92a
 
 # Reassign professional on performed treatments
 
-Screen for reviewing and correcting the professional assigned to performed treatments and individual plan sessions. Only users holding `clinical.performer.reassign` (granted to **Admin** by default) can access it.
+Available under **Professionals → Reassign professional** (`/odontogram/reassign-performer`). Screen for reviewing and correcting the professional assigned to performed treatments and individual plan sessions. Only users holding `clinical.performer.reassign` (granted to **Admin** by default) can access it.
 
 ## Filters and table
 

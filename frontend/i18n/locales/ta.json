@@ -40,10 +40,12 @@
       "lab": "ஆய்வகம்",
       "financials": "நிதி",
       "inventory": "சரக்கு",
-      "practice": "கிளினிக்"
+      "practice": "கிளினிக்",
+      "professionals": "மருத்துவர்கள்"
     },
     "toggleSidebar": "பக்கப்பட்டியை நிலைமாற்று",
-    "documents": "ஆவணங்கள்"
+    "documents": "ஆவணங்கள்",
+    "productionAndPayout": "உற்பத்தி மற்றும் ஊதியம்"
   },
   "mfa": {
     "title": "இரு-காரணி அங்கீகாரம்",

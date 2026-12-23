@@ -66,6 +66,14 @@ class ReportsModule(BaseModule):
                     "permission": "reports.billing.read",
                     "order": 60,
                 },
+                {
+                    "label": "nav.productionAndPayout",
+                    "section": "professionals",
+                    "icon": "i-lucide-coins",
+                    "to": "/reports/payments/production-by-professional",
+                    "permission": "reports.production.read",
+                    "order": 36,
+                },
             ],
         },
     }

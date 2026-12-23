@@ -40,10 +40,12 @@
       "lab": "لابراتوار",
       "financials": "امور مالی",
       "inventory": "موجودی انبار",
-      "practice": "مطب"
+      "practice": "مطب",
+      "professionals": "پزشکان"
     },
     "toggleSidebar": "نمایش یا پنهان کردن نوار کناری",
-    "documents": "مدارک"
+    "documents": "مدارک",
+    "productionAndPayout": "عملکرد و تسویه"
   },
   "mfa": {
     "title": "احراز هویت دومرحله‌ای",

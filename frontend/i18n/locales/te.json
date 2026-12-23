@@ -40,10 +40,12 @@
       "lab": "ల్యాబ్",
       "financials": "ఆర్థిక వ్యవహారాలు",
       "inventory": "ఇన్వెంటరీ",
-      "practice": "ప్రాక్టీస్"
+      "practice": "ప్రాక్టీస్",
+      "professionals": "వైద్యులు"
     },
     "toggleSidebar": "సైడ్‌బార్ మార్చండి",
-    "documents": "పత్రాలు"
+    "documents": "పత్రాలు",
+    "productionAndPayout": "ఉత్పత్తి మరియు చెల్లింపు"
   },
   "mfa": {
     "title": "రెండు-దశల ప్రామాణీకరణ",

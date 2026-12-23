@@ -95,7 +95,8 @@ See `./CHANGELOG.md`.
   performer afterwards uses `PATCH /treatments/{id}/performer` (single) or
   `POST /treatments/reassign-performer` (bulk, max 200, atomic), gated by the
   core permission `clinical.performer.reassign` (outside `odontogram.*`,
-  admin-only by default, #1818).
+  admin-only by default, #1818). The bulk screen is listed in the sidebar under
+  the free-form `professionals` section (`nav.sections.professionals`, #1852).
 - Reassignment operates on the production ledger unit `(treatment_id,
   source_session_id)`: single-shot rows (`source_session_id IS NULL`) update
   `Treatment.performed_by` and the NULL-session earned row; session rows update

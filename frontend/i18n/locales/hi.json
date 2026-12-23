@@ -40,10 +40,12 @@
       "lab": "लैब",
       "financials": "वित्त",
       "inventory": "इन्वेंटरी",
-      "practice": "प्रैक्टिस"
+      "practice": "प्रैक्टिस",
+      "professionals": "डॉक्टर"
     },
     "toggleSidebar": "साइडबार दिखाएँ/छिपाएँ",
-    "documents": "दस्तावेज़"
+    "documents": "दस्तावेज़",
+    "productionAndPayout": "उत्पादन और भुगतान"
   },
   "mfa": {
     "title": "दो-चरणीय प्रमाणीकरण",

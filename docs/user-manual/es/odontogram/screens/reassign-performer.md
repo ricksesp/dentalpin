@@ -16,7 +16,7 @@ last_verified_commit: acdbe92a
 
 # Reasignar profesional de tratamientos realizados
 
-Pantalla para revisar y corregir el profesional asignado a cada tratamiento o sesión ya realizada. Solo es visible para usuarios con el permiso `clinical.performer.reassign` (por defecto únicamente **Administrador**).
+En **Profesionales → Reasignar profesional** (`/odontogram/reassign-performer`), pantalla para revisar y corregir el profesional asignado a cada tratamiento o sesión ya realizada. Solo es visible para usuarios con el permiso `clinical.performer.reassign` (por defecto únicamente **Administrador**).
 
 ## Filtros y listado
 

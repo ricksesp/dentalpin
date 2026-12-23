@@ -19,10 +19,14 @@ Production reads tooth numbers through the declared `odontogram` dependency.
 
 ## Permissions
 
-`reports.billing.read`, `reports.budgets.read`,
+`reports.billing.read`, `reports.budgets.read`, `reports.production.read`,
 `reports.scheduling.read`, `reports.financial.read`,
 `reports.patient_stats.read`, `reports.operational.read` (v0.2.0;
 the last two are reserved for the next families).
+
+The sidebar exposes `/reports/payments/production-by-professional` under the
+free-form `professionals` section (`nav.sections.professionals`, gated by
+`reports.production.read`, #1852), in addition to the payments report slot link.
 
 ## Tools exposed
 

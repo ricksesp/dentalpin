@@ -179,3 +179,98 @@ async def test_active_requires_the_module_to_be_mounted(
         assert "sample_community" in names
     finally:
         module_registry.unregister("sample_community")
+
+
+@pytest.mark.asyncio
+async def test_professionals_section_navigation_permissions(
+    client: AsyncClient,
+    db_session: AsyncSession,
+    test_clinic: Clinic,
+    auth_headers: dict[str, str],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The free-form ``professionals`` section exposes only permitted items.
+
+    - Admin sees both Reassign professional (odontogram) and Production & payout (reports).
+    - A custom role holding only ``clinical.performer.reassign`` sees only Reassign professional.
+    - Standard non-admin roles (dentist, hygienist, assistant, receptionist) see zero items in
+      the ``professionals`` section.
+    """
+    from app.config import settings
+    from app.core.auth.seed_rbac import seed_rbac
+
+    monkeypatch.setattr(settings, "RBAC_FROM_DB", True)
+    await _reconcile(db_session)
+    await seed_rbac(db_session)
+
+    admin_resp = await client.get("/api/v1/modules/-/active", headers=auth_headers)
+    assert admin_resp.status_code == 200
+    admin_prof_items = [
+        item
+        for mod in admin_resp.json()["data"]
+        for item in mod["navigation"]
+        if item.get("section") == "professionals"
+    ]
+    assert {item["to"] for item in admin_prof_items} == {
+        "/odontogram/reassign-performer",
+        "/reports/payments/production-by-professional",
+    }
+
+    # Custom role with ONLY clinical.performer.reassign
+    role_resp = await client.post(
+        "/api/v1/roles",
+        headers=auth_headers,
+        json={"name": "reassign-only", "permissions": ["clinical.performer.reassign"]},
+    )
+    assert role_resp.status_code == 201
+
+    delegate = User(
+        id=uuid4(),
+        email="reassign-only@example.com",
+        password_hash=hash_password("TestPass1234"),
+        first_name="Delegate",
+        last_name="User",
+    )
+    db_session.add(delegate)
+    await db_session.flush()
+    db_session.add(
+        ClinicMembership(
+            id=uuid4(),
+            user_id=delegate.id,
+            clinic_id=test_clinic.id,
+            role="reassign-only",
+        )
+    )
+    await db_session.commit()
+    delegate_token = create_access_token(
+        delegate.id, clinic_id=test_clinic.id, token_version=delegate.token_version
+    )
+
+    delegate_resp = await client.get(
+        "/api/v1/modules/-/active", headers={"Authorization": f"Bearer {delegate_token}"}
+    )
+    assert delegate_resp.status_code == 200
+    delegate_prof_items = [
+        item
+        for mod in delegate_resp.json()["data"]
+        for item in mod["navigation"]
+        if item.get("section") == "professionals"
+    ]
+    assert [item["to"] for item in delegate_prof_items] == ["/odontogram/reassign-performer"]
+
+    # Non-admin standard roles see ZERO entries in the professionals section
+    for role_name in ("dentist", "hygienist", "assistant", "receptionist"):
+        tok = await _register_and_assign(
+            client, db_session, email=f"{role_name}-prof-nav@example.com", role=role_name
+        )
+        resp = await client.get(
+            "/api/v1/modules/-/active", headers={"Authorization": f"Bearer {tok}"}
+        )
+        assert resp.status_code == 200
+        items = [
+            item
+            for mod in resp.json()["data"]
+            for item in mod["navigation"]
+            if item.get("section") == "professionals"
+        ]
+        assert items == [], f"{role_name} should not see any professionals nav item"

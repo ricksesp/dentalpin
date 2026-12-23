@@ -40,10 +40,12 @@
       "lab": "Labor",
       "financials": "Finanzen",
       "inventory": "Inventar",
-      "practice": "Praxis"
+      "practice": "Praxis",
+      "professionals": "Behandler"
     },
     "toggleSidebar": "Seitenleiste umschalten",
-    "documents": "Dokumente"
+    "documents": "Dokumente",
+    "productionAndPayout": "Produktion & Vergütung"
   },
   "mfa": {
     "title": "Zwei-Faktor-Authentifizierung",

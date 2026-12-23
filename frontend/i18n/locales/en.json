@@ -40,10 +40,12 @@
       "lab": "Lab",
       "financials": "Financials",
       "inventory": "Inventory",
-      "practice": "Practice"
+      "practice": "Practice",
+      "professionals": "Professionals"
     },
     "toggleSidebar": "Toggle sidebar",
-    "documents": "Documents"
+    "documents": "Documents",
+    "productionAndPayout": "Production & payout"
   },
   "mfa": {
     "title": "Two-factor authentication",

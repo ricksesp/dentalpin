@@ -38,7 +38,7 @@ class OdontogramModule(BaseModule):
             "navigation": [
                 {
                     "label": "odontogram.reassignPerformer.nav",
-                    "section": "clinical",
+                    "section": "professionals",
                     "icon": "i-lucide-user-cog",
                     "to": "/odontogram/reassign-performer",
                     "permission": "clinical.performer.reassign",

@@ -13,7 +13,7 @@ last_verified_commit: eb40d31b
 
 # Producción por profesional
 
-En **Informes → Cobros**, abre **Producción por profesional**. El informe está
+Abre **Profesionales → Producción y pago** en el menú lateral, o accede desde **Informes → Cobros → Producción por profesional**. El informe está
 disponible para quienes tienen permiso de lectura de producción. Los administradores lo tienen por defecto.
 
 ![Informe de producción con datos sintéticos](../../../../screenshots/reports/production-by-professional-es.png)

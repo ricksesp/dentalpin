@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- feat(#1852): add a **Production & payout** sidebar entry under the `professionals` section pointing to `/reports/payments/production-by-professional` (gated by `reports.production.read`), while keeping the payments report slot link.
 - fix(#1835): read production from the earned ledger and authorize it with a dedicated, grantable report permission.
 - feat(#1835): sort production entries by date, patient or amount within each professional, including CSV and print.
 - feat(#1835): add the clinic-admin production-by-professional report with earned ledger detail, subtotals, CSV and print.

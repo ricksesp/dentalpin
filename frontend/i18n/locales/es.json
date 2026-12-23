@@ -39,11 +39,13 @@
       "lab": "Laboratorio",
       "financials": "Finanzas",
       "inventory": "Inventario",
-      "practice": "Gestión"
+      "practice": "Gestión",
+      "professionals": "Profesionales"
     },
     "toggleSidebar": "Alternar barra lateral",
     "defaultClinicName": "Clínica",
-    "documents": "Documentos"
+    "documents": "Documentos",
+    "productionAndPayout": "Producción y pago"
   },
   "mfa": {
     "title": "Autenticación en dos pasos",
