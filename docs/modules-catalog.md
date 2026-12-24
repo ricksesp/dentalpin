@@ -39,7 +39,7 @@ Maintained by `backend/scripts/generate_catalogs.py`. CI fails if a manifest cha
 | `odontogram` | 0.3.0 | official | patients, catalog | auto | no | 5 | 7 | 0 | yes |
 | `online_booking` | 0.1.0 | official | agenda, schedules, patients, notifications | manual | yes | 3 | 0 | 0 | yes |
 | `orthodontics` | 0.1.0 | official | patients, agenda, media, recalls, treatment_plan | manual | yes | 4 | 3 | 0 | yes |
-| `patient_intake` | 0.1.0 | community | patients, patients_clinical, gdpr, notifications | manual | no | 5 | 1 | 0 | no |
+| `patient_intake` | 0.1.0 | community | patients, patients_clinical, gdpr, notifications | manual | no | 5 | 1 | 0 | yes |
 | `patient_relationships` | 0.2.0 | community | patients | manual | yes | 2 | 0 | 0 | yes |
 | `patient_segments` | 0.1.0 | community | patients | manual | yes | 2 | 0 | 0 | yes |
 | `patient_timeline` | 0.1.0 | official | patients | auto | no | 1 | 0 | 43 | yes |
@@ -762,7 +762,7 @@ Versioned first-visit forms, review of patient declarations and communication co
 - **Category:** community
 - **Install policy:** installable=True · auto_install=False · removable=False
 - **Depends:** `patients`, `patients_clinical`, `gdpr`, `notifications`
-- **Frontend layer:** —
+- **Frontend layer:** `frontend`
 - **Permissions:**
   - `patient_intake.configure`
   - `patient_intake.issue`
