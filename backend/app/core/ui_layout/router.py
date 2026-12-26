@@ -3,7 +3,7 @@
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends
-from pydantic import BaseModel, Field, field_validator
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field, field_validator
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -18,23 +18,50 @@ router = APIRouter(
     dependencies=[Depends(require_permission("admin.clinic.write"))],
 )
 CardId = Annotated[str, Field(pattern=r"^[a-zA-Z0-9_.-]{1,100}$")]
-CardList = Annotated[list[CardId], Field(max_length=60)]
 
 
-class HomeLayoutInput(BaseModel):
+def _unique(ids: list[str]) -> list[str]:
+    if len(set(ids)) != len(ids):
+        raise ValueError("Duplicate card id")
+    return ids
+
+
+CardList = Annotated[list[CardId], Field(max_length=60), AfterValidator(_unique)]
+
+
+class HomeLayoutV1(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    version: Literal[1] = 1
     order: CardList
     hidden: CardList
 
-    @field_validator("order", "hidden")
+
+class Card(BaseModel):
+    id: CardId
+    w: Literal[4, 6, 8, 12]
+
+    @field_validator("w", mode="before")
     @classmethod
-    def unique_ids(cls, ids: list[str]) -> list[str]:
-        if len(set(ids)) != len(ids):
-            raise ValueError("Duplicate card id")
-        return ids
+    def integer_width(cls, value: object) -> object:
+        if type(value) is not int:
+            raise ValueError("Width must be an integer")
+        return value
 
 
-class HomeLayout(HomeLayoutInput):
-    version: Literal[1] = 1
+class HomeLayoutV2(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    version: Literal[2]
+    items: Annotated[list[Card], Field(max_length=60)]
+    hidden: CardList
+
+    @field_validator("items")
+    @classmethod
+    def unique_items(cls, items: list[Card]) -> list[Card]:
+        _unique([item.id for item in items])
+        return items
+
+
+HomeLayout = HomeLayoutV1 | HomeLayoutV2
 
 
 async def _write_layout(db: AsyncSession, ctx: ClinicContext, layout: HomeLayout | None) -> None:
@@ -62,11 +89,10 @@ async def _write_layout(db: AsyncSession, ctx: ClinicContext, layout: HomeLayout
 
 @router.put("/home")
 async def save_home(
-    data: HomeLayoutInput,
+    layout: HomeLayout,
     ctx: Annotated[ClinicContext, Depends(get_clinic_context)],
     db: Annotated[AsyncSession, Depends(get_db)],
 ) -> ApiResponse[HomeLayout]:
-    layout = HomeLayout(**data.model_dump())
     await _write_layout(db, ctx, layout)
     return ApiResponse(data=layout)
 

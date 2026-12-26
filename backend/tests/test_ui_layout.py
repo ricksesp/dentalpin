@@ -1,8 +1,10 @@
 """Clinic-wide Home preferences. IDs are the case-sensitive module registrations."""
 
+import asyncio
+
 import pytest
 from httpx import AsyncClient
-from sqlalchemy import select, update
+from sqlalchemy import select, text, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.auth.models import Clinic, ClinicMembership, User
@@ -23,12 +25,20 @@ CARDS = [
 PAYLOAD = {"order": CARDS, "hidden": [CARDS[1], CARDS[4]]}
 
 
+V2 = {
+    "version": 2,
+    "items": [{"id": name, "w": [4, 6, 8, 12][i % 4]} for i, name in enumerate(CARDS)],
+    "hidden": [CARDS[0], CARDS[5]],
+}
+
+
 async def settings(client: AsyncClient, headers: dict) -> dict:
     response = await client.get("/api/v1/auth/clinics", headers=headers)
     assert response.status_code == 200
     return response.json()["data"][0]["settings"]
 
 
+@pytest.mark.parametrize("payload", [PAYLOAD, V2])
 @pytest.mark.parametrize("extra", [{}, {"ui": {"other": True}}])
 async def test_nine_cards_round_trip(
     client: AsyncClient,
@@ -36,6 +46,7 @@ async def test_nine_cards_round_trip(
     test_clinic: Clinic,
     db_session: AsyncSession,
     extra: dict,
+    payload: dict,
 ) -> None:
     before = {
         "country": "ES",
@@ -53,9 +64,9 @@ async def test_nine_cards_round_trip(
         .execution_options(synchronize_session=False)
     )
     await db_session.commit()
-    response = await client.put(URL, headers=auth_headers, json=PAYLOAD)
+    response = await client.put(URL, headers=auth_headers, json=payload)
     assert response.status_code == 200
-    layout = {"version": 1, **PAYLOAD}
+    layout = {"version": 1, **payload}
     assert response.json()["data"] == layout
     assert await settings(client, auth_headers) == {
         **before,
@@ -78,7 +89,8 @@ async def test_member_can_only_read(
     )
     membership.role = "assistant"
     await db_session.commit()
-    assert (await client.put(URL, headers=auth_headers, json=PAYLOAD)).status_code == 403
+    for body in (PAYLOAD, V2):
+        assert (await client.put(URL, headers=auth_headers, json=body)).status_code == 403
     assert (await client.delete(URL, headers=auth_headers)).status_code == 403
     assert (await settings(client, auth_headers))["ui"]["home_layout"] == {"version": 1, **payload}
 
@@ -99,7 +111,8 @@ async def test_other_clinic(
     assert (await client.put(URL, headers=auth_headers, json=PAYLOAD)).status_code == 200
     assert await settings(client, headers) == {}
     target = f"{URL}?clinic_id={test_clinic.id}"
-    assert (await client.put(target, headers=headers, json=PAYLOAD)).status_code == 403
+    for body in (PAYLOAD, V2):
+        assert (await client.put(target, headers=headers, json=body)).status_code == 403
     assert (await client.delete(target, headers=headers)).status_code == 403
     assert (await client.delete(URL, headers=headers)).status_code == 200
     assert (await settings(client, auth_headers))["ui"]["home_layout"]["order"] == CARDS
@@ -114,3 +127,53 @@ async def test_invalid_lists(
         response = await client.put(URL, headers=auth_headers, json={**PAYLOAD, field: invalid})
         assert response.status_code == 422, invalid
     assert await settings(client, auth_headers) == before
+
+
+async def test_invalid_v2(client: AsyncClient, auth_headers: dict, test_clinic: Clinic) -> None:
+    before = await settings(client, auth_headers)
+    card = {"id": "test", "w": 4}
+    for invalid in (
+        *[{"items": [{"id": "test", "w": w}]} for w in [0, 5, 10, 13, "4", 4.0, None]],
+        {"items": [card, card]},
+        {"items": [{"id": "a/b", "w": 4}]},
+        {"items": [{"id": str(i), "w": 4} for i in range(61)]},
+        {"hidden": ["a", "a"]},
+        {"hidden": ["?"]},
+        {"hidden": list(map(str, range(61)))},
+        {"version": 3},
+        {"order": []},
+    ):
+        response = await client.put(URL, headers=auth_headers, json={**V2, **invalid})
+        assert response.status_code == 422, invalid
+    assert await settings(client, auth_headers) == before
+
+
+async def test_waits_for_clinic_lock_and_merges_latest_settings(
+    client: AsyncClient, auth_headers: dict, test_clinic: Clinic, db_session: AsyncSession
+) -> None:
+    # A second PostgreSQL session holds the row until the request is actually blocked.
+    async with AsyncSession(db_session.bind, expire_on_commit=False) as writer:
+        await writer.execute(
+            update(Clinic)
+            .where(Clinic.id == test_clinic.id)
+            .values(settings={"billing": {"days": 7}})
+        )
+        request = asyncio.create_task(client.put(URL, headers=auth_headers, json=V2))
+        try:
+            async with asyncio.timeout(10):
+                while not await writer.scalar(
+                    text(
+                        "SELECT EXISTS (SELECT FROM pg_stat_activity WHERE "
+                        "pg_backend_pid() = ANY(pg_blocking_pids(pid)) AND query ILIKE '%FOR UPDATE%')"
+                    )
+                ):
+                    await writer.execute(text("SELECT pg_stat_clear_snapshot()"))
+                    await asyncio.sleep(0.02)
+        finally:
+            await writer.commit()
+            response = await request
+    assert response.status_code == 200
+    assert await settings(client, auth_headers) == {
+        "billing": {"days": 7},
+        "ui": {"home_layout": V2},
+    }
