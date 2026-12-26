@@ -551,7 +551,10 @@ async def test_pdf_draft_rechecks_consent_at_open(
     tray = await client.get(f"{BASE}/tray", headers=test_header)
     (item,) = tray.json()["data"]["items"]
     assert item[f"{kind}_id"] == str(document.id)
-    assert item["text"] and "/p/budget/" not in item["text"]
+    if kind == "budget":
+        assert f"/p/budget/{document.public_token}" in item["text"]
+    else:
+        assert item["text"] and "/p/budget/" not in item["text"]
     path = f"{BASE}/tray/{item['id']}/open"
     assert (await client.post(path, headers=test_header)).status_code == 200
     test_patient.do_not_contact = True

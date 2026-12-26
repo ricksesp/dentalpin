@@ -1,4 +1,7 @@
-"""System quote templates keep the custom message and omit the public URL (#1714)."""
+"""Every locale's ``budget_sent`` email carries the custom message and the
+public quote link (#1205, #1206), and omits the button when ``public_url``
+is empty (e.g. when the clinic disables ``settings.budget_public_link``).
+"""
 
 from __future__ import annotations
 
@@ -58,18 +61,22 @@ def test_every_communication_locale_ships_budget_sent() -> None:
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("locale", LOCALES)
-async def test_budget_sent_renders_custom_message_without_public_link(locale: str) -> None:
+async def test_budget_sent_renders_custom_message_and_public_link(locale: str) -> None:
     message = await _render(locale, _context(custom_message=MESSAGE, public_url=PUBLIC_URL))
 
     assert MESSAGE in message.body_html, f"{locale}/budget_sent.html drops custom_message"
-    assert PUBLIC_URL not in message.body_html
-    assert PUBLIC_URL not in (message.body_text or "")
+    assert f'href="{PUBLIC_URL}"' in message.body_html, (
+        f"{locale}/budget_sent.html has no link to public_url"
+    )
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize("public_url", [None, ""])
 @pytest.mark.parametrize("locale", LOCALES)
-async def test_budget_sent_without_link_renders_no_empty_href(locale: str) -> None:
-    message = await _render(locale, _context(custom_message=None, public_url=None))
+async def test_budget_sent_without_link_renders_no_empty_href(
+    locale: str, public_url: str | None
+) -> None:
+    message = await _render(locale, _context(custom_message=None, public_url=public_url))
 
     assert 'href=""' not in message.body_html
     assert "/p/budget/" not in message.body_html

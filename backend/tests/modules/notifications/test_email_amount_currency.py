@@ -376,7 +376,10 @@ async def test_document_pdf_only_at_dispatch(db_session, monkeypatch, kind):
     assert attachment["mime_type"] == "application/pdf"
     assert attachment["filename"].endswith(".pdf") and "/" not in attachment["filename"]
     assert attachment["content"].startswith(b"%PDF-")
-    assert "/p/budget/" not in message.body_html
+    if kind == "budget":
+        assert f"/p/budget/{document.public_token}" in message.body_html
+    else:
+        assert "/p/budget/" not in message.body_html
     mime = SMTPProvider("localhost", 25)._build_message(message)
     parsed = message_from_bytes(mime.as_bytes())
     assert parsed.get_content_type() == "multipart/mixed"
