@@ -80,6 +80,7 @@ export default defineNuxtConfig({
   },
   app: {
     head: {
+      htmlAttrs: { 'data-theme': 'araque' },
       title: 'DentalPin',
       link: [
         { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' }
@@ -87,7 +88,7 @@ export default defineNuxtConfig({
     }
   },
 
-  css: ['~/assets/css/main.css'],
+  css: ['~/assets/css/main.css', '~/assets/css/themes/araque.css'],
 
   // Default to light mode; users can opt into dark via the toggle. Both
   // ``preference`` and ``fallback`` are set so SSR + first-paint render

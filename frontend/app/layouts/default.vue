@@ -138,6 +138,10 @@ function isActive(to: string): boolean {
           aria-label="DentalPin"
         >
           <img
+            src="/branding/araque-logo.png"
+            alt="Clínica Dental Araque"
+          >
+          <img
             src="/logo-icon.svg"
             alt=""
             width="32"
@@ -269,6 +273,10 @@ function isActive(to: string): boolean {
               aria-label="DentalPin"
               @click="mobileNavOpen = false"
             >
+              <img
+                src="/branding/araque-logo.png"
+                alt="Clínica Dental Araque"
+              >
               <img
                 src="/logo-icon.svg"
                 alt=""

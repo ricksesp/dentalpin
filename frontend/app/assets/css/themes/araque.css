@@ -1,0 +1,107 @@
+/* ============================================================================
+   Tema «Araque» (modo claro) — parche reversible aislado bajo html[data-theme="araque"]
+   ----------------------------------------------------------------------------
+   - Redefine la escala primary de Nuxt UI 4 (--ui-color-primary-50..950 y
+     --ui-primary) y los tokens de marca/superficie/borde/texto de DentalPin
+     sin tocar app.config.ts ni main.css.
+   - El selector :not(.dark) deja intacto el modo oscuro oficial.
+   - NO redefine tokens semánticos (success, warning, danger, info), ni
+     variables clínicas (odontograma/periodontograma), ni --booking-accent.
+   ============================================================================ */
+
+/* Logo de la clínica: oculto por defecto para que sin data-theme="araque"
+   (o en modo oscuro) el menú lateral muestre exactamente el logo oficial. */
+img[src="/branding/araque-logo.png"] {
+  display: none;
+}
+
+html[data-theme="araque"]:not(.dark) {
+  /* Escala primary de Nuxt UI 4 — 500 = #126d77 («mar»), 600 = #0e5961,
+     400 = #279ca9 («teal»), 50 = #eaf8fa («pálido»). */
+  --ui-color-primary-50: #eaf8fa;
+  --ui-color-primary-100: #d0eef1;
+  --ui-color-primary-200: #a6dfe5;
+  --ui-color-primary-300: #6dc7d1;
+  --ui-color-primary-400: #279ca9;
+  --ui-color-primary-500: #126d77;
+  --ui-color-primary-600: #0e5961;
+  --ui-color-primary-700: #0c4950;
+  --ui-color-primary-800: #0a3b41;
+  --ui-color-primary-900: #082f34;
+  --ui-color-primary-950: #041d21;
+  --ui-primary: var(--ui-color-primary-500);
+
+  /* Tokens propios de DentalPin (main.css) */
+  --color-primary: #126d77;
+  --color-primary-hover: #0e5961;
+  --color-primary-soft: #eaf8fa;
+  --color-primary-soft-text: #0e5961;
+
+  --color-canvas: #fdfaf7;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f3f0ea;
+  --color-surface-sunken: #ece8e0;
+  --color-border: #cfe2e5;
+  --color-border-subtle: #e3eef0;
+  --color-border-strong: #9fc4ca;
+  --color-text: #172332;
+  --color-text-muted: #4d5b66;
+  --color-text-subtle: #5f6e79;
+  --color-text-disabled: #9ba8b0;
+
+  /* Acentos decorativos Araque (solo rayas, iconos e indicadores; nunca texto
+     con #279ca9 ni #e8896a — para texto coral usar --araque-coral-text) */
+  --araque-accent: #279ca9;
+  --araque-coral: #e8896a;
+  --araque-coral-text: #b4492a;
+
+  /* Superficies, texto y bordes internos de Nuxt UI 4 */
+  --ui-text: #172332;
+  --ui-text-highlighted: #172332;
+  --ui-text-toned: #334250;
+  --ui-text-muted: #4d5b66;
+  --ui-text-dimmed: #5f6e79;
+  --ui-bg: #ffffff;
+  --ui-bg-muted: #fdfaf7;
+  --ui-bg-elevated: #f3f0ea;
+  --ui-bg-accented: #e3eef0;
+  --ui-border: #cfe2e5;
+  --ui-border-muted: #e3eef0;
+  --ui-border-accented: #9fc4ca;
+
+  accent-color: var(--color-primary);
+}
+
+/* Botón primario sólido: hover/active a #0e5961 (contraste 8,01:1 AAA) en
+   lugar de bg-primary/75 semitransparente que bajaría el contraste a 3,6:1. */
+html[data-theme="araque"]:not(.dark) .bg-primary.text-inverted:hover:not(:disabled):not([aria-disabled="true"]),
+html[data-theme="araque"]:not(.dark) .bg-primary.text-inverted:active:not(:disabled):not([aria-disabled="true"]) {
+  background-color: var(--color-primary-hover);
+}
+
+/* Reserva online pública: conserva siempre el accent_color propio de la clínica */
+html[data-theme="araque"]:not(.dark) [data-testid="public-booking"] {
+  accent-color: var(--booking-accent, var(--color-primary));
+}
+
+/* Logo horizontal de Clínica Dental Araque en barra lateral y cajón móvil */
+html[data-theme="araque"]:not(.dark) img[src="/branding/araque-logo.png"] {
+  display: block;
+  height: 36px;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+}
+
+html[data-theme="araque"]:not(.dark) a:has(> img[src="/branding/araque-logo.png"]) > :not(img[src="/branding/araque-logo.png"]) {
+  display: none;
+}
+
+/* Barra lateral colapsada (w-16): encuadra el isotipo del diente a la izquierda
+   (brecha transparente del PNG original 604x262 entre x=183 y x=194 -> ratio 0.72) */
+html[data-theme="araque"]:not(.dark) aside.w-16 img[src="/branding/araque-logo.png"] {
+  width: 26px;
+  height: 36px;
+  object-fit: cover;
+  object-position: left center;
+}
