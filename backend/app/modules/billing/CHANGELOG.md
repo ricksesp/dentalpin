@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- feat(#1885): the patient file's invoice table sorts by any column (number, date, status, total, pending) from its header, across every page. `GET /invoices?sort=` accepts three new fields: `date` (the date shown: issue date, or creation date for drafts), `status` (workflow order) and `balance_due`, which is computed server-side and only together with `patient_id` (422 otherwise). Ties fall back to the newest invoice, so migrated rows that share a creation date keep a stable order. The patient table defaults to the date, newest first, and "Ver factura" no longer wraps onto two lines.
+
 - fix(#1810): opening an invoice right after another one shows the skeleton, then the invoice or "not found", instead of the previous invoice (`fetchInvoice` drops a different invoice from the shared `invoices:current` state; the detail and edit pages render only the invoice whose id is the route's).
 - fix(security): item, recipient and note text is escaped in the invoice PDF, and PDFs render through `app.core.pdf_render`, which only loads `data:` images.
 - fix(#1836): issuing an invoice created from a quote that already had a payment (`POST /invoices/{id}/issue`) answered 500 (`MissingGreenlet` serialising `patient`/`budget`) although the invoice was issued and the payment linked. The anticipo sweep leaves the invoice's relations unloaded; the endpoint now reloads the invoice after the commit and returns its real `total_paid` / `balance_due` (it returned 0 before).

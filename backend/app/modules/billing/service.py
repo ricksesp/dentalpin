@@ -6,7 +6,8 @@ from datetime import UTC, date, datetime
 from decimal import ROUND_HALF_UP, Decimal
 from uuid import UUID, uuid4
 
-from sqlalchemy import case, desc, func, inspect, or_, select
+from fastapi import HTTPException
+from sqlalchemy import Date, case, cast, desc, func, inspect, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import joinedload, selectinload
 
@@ -28,10 +29,25 @@ from .models import (
     InvoiceSeriesHistory,
 )
 
-# Public sort field → SQL column. balance_due is computed (not stored),
-# so it's not in this list; the frontend handles balance ordering
-# client-side over the current page when needed.
+# Public sort field → SQL column. balance_due is computed (not stored), so
+# it is handled apart (``_BALANCE_SORT``) instead of living in this list.
+# ``date`` is the date the lists show: the issue date, or the creation date
+# for drafts. ``status`` follows the workflow, not the alphabet.
+_INVOICE_DISPLAY_DATE = func.coalesce(Invoice.issue_date, cast(Invoice.created_at, Date))
 _INVOICE_SORT_ALLOW = {
+    "date": _INVOICE_DISPLAY_DATE,
+    "status": case(
+        {
+            "draft": 0,
+            "issued": 1,
+            "partial": 2,
+            "paid": 3,
+            "cancelled": 4,
+            "voided": 5,
+        },
+        value=Invoice.status,
+        else_=6,
+    ),
     "issue_date": Invoice.issue_date,
     "due_date": Invoice.due_date,
     "total": Invoice.total,
@@ -39,6 +55,7 @@ _INVOICE_SORT_ALLOW = {
     "invoice_number": Invoice.invoice_number,
 }
 _INVOICE_SORT_DEFAULT = "created_at:desc"
+_BALANCE_SORT = "balance_due"
 
 
 def open_receivable_conditions() -> tuple:
@@ -970,14 +987,56 @@ class InvoiceService:
             count_stmt = count_stmt.select_from(Invoice).outerjoin(Patient)
         total = (await db.execute(count_stmt.where(*conditions))).scalar() or 0
 
+        load_options = (joinedload(Invoice.patient), joinedload(Invoice.creator))
+
+        sort_field, _, sort_dir = (sort or "").partition(":")
+        if sort_field.strip() == _BALANCE_SORT:
+            # The balance is computed from payments and refunds, so it can't
+            # be an ORDER BY. Sorting it in Python needs every match, hence
+            # only for one patient's list (a handful of invoices).
+            if patient_id is None:
+                raise HTTPException(
+                    422,
+                    detail="Sorting by balance_due requires patient_id",
+                )
+            if sort_dir.strip().lower() not in ("", "asc", "desc"):
+                raise HTTPException(
+                    422,
+                    detail=f"Invalid sort direction {sort_dir!r}. Use 'asc' or 'desc'.",
+                )
+            descending = sort_dir.strip().lower() == "desc"
+            id_query = (
+                select(Invoice.id)
+                .where(*conditions)
+                .order_by(_INVOICE_DISPLAY_DATE.desc(), Invoice.created_at.desc(), Invoice.id)
+            )
+            if search_join_needed:
+                from app.modules.patients.models import Patient
+
+                id_query = id_query.outerjoin(Patient)
+            rows = (await db.execute(id_query)).all()
+            summaries = await compute_paid_summaries_for_invoices(
+                db, clinic_id, [r[0] for r in rows]
+            )
+            # Stable sort: ties keep the newest-first order set above.
+            rows.sort(key=lambda r: summaries[r[0]][1], reverse=descending)
+            page_ids = [r[0] for r in rows[(page - 1) * page_size : page * page_size]]
+            fetched = await db.execute(
+                select(Invoice).where(Invoice.id.in_(page_ids)).options(*load_options)
+            )
+            by_id = {inv.id: inv for inv in fetched.scalars().unique().all()}
+            return [by_id[i] for i in page_ids], total
+
         query = (
             select(Invoice)
             .where(*conditions)
-            .options(
-                joinedload(Invoice.patient),
-                joinedload(Invoice.creator),
+            .options(*load_options)
+            .order_by(
+                parse_sort(sort, _INVOICE_SORT_ALLOW, _INVOICE_SORT_DEFAULT),
+                _INVOICE_DISPLAY_DATE.desc(),
+                Invoice.created_at.desc(),
+                Invoice.id,
             )
-            .order_by(parse_sort(sort, _INVOICE_SORT_ALLOW, _INVOICE_SORT_DEFAULT), Invoice.id)
             .offset((page - 1) * page_size)
             .limit(page_size)
         )
