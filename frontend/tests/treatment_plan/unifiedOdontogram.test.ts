@@ -242,10 +242,10 @@ describe('useUnifiedOdontogram', () => {
       patch.mockResolvedValue({ data: { ...treatment('t1'), status: 'performed' } })
       const model = useUnifiedOdontogram('clinic-demo', 'p-demo')
       await model.load()
-      const pendingBefore = get.mock.calls.filter(([url, config]) => url === plans && config.query.status === 'pending').length
+      const pendingBefore = get.mock.calls.filter(([url, config]) => url === plans && config.query.status.includes('pending')).length
       expect((await model.markPerformed('t1', 'professional-demo')).ok).toBe(true)
       expect(patch).toHaveBeenCalledWith(`${treatmentUrl}/t1/perform`, { performed_by: 'professional-demo' }, options)
-      const pendingAfter = get.mock.calls.filter(([url, config]) => url === plans && config.query.status === 'pending').length
+      const pendingAfter = get.mock.calls.filter(([url, config]) => url === plans && config.query.status.includes('pending')).length
       expect(pendingAfter).toBe(pendingBefore + 1)
       expect(model.quotedPlans.value).toHaveLength(2)
     })

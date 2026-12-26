@@ -63,9 +63,9 @@ export function useUnifiedOdontogram(clinicId: string, patientId: string) {
   const key = `${clinicId}/${patientId}`
   const treatments = ref<Treatment[]>([])
   const activePlan = ref<TreatmentPlanDetail | null>(null)
-  /** Newest confirmed plan (pending): the one that has the quote. */
+  /** Newest confirmed plan (pending or active): the one that has the quote. */
   const quotedPlan = ref<TreatmentPlanDetail | null>(null)
-  /** Every confirmed (pending) plan of the patient, newest first: each owns a quote. */
+  /** Every confirmed (pending or active) plan of the patient, newest first: each owns a quote. */
   const quotedPlans = ref<TreatmentPlanDetail[]>([])
   const enabled = ref(false)
   const pending = ref(0)
@@ -157,7 +157,8 @@ export function useUnifiedOdontogram(clinicId: string, patientId: string) {
     quotedPlans.value = []
     const { data } = await api.get<PaginatedResponse<TreatmentPlan>>(plansPath, {
       ...options,
-      query: { ...options.query, patient_id: patientId, status: 'pending', page_size: 5 }
+      // An accepted plan is `active`: without it its lines would look loose, and removable.
+      query: { ...options.query, patient_id: patientId, status: ['pending', 'active'], page_size: 20 }
     })
     quotedPlans.value = await Promise.all(data.map(row => getPlan(row.id)))
     quotedPlan.value = quotedPlans.value[0] ?? null

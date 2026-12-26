@@ -36,11 +36,11 @@ function treatment(id = 'loose-1', status = 'planned', budgetItemId: string | nu
   }
 }
 
-function setupApi(rows = [treatment()], planStatus?: 'draft' | 'pending', enabled = true) {
-  get.mockImplementation(async (url: string, config?: { query?: { status?: string } }) => {
+function setupApi(rows = [treatment()], planStatus?: 'draft' | 'pending' | 'active', enabled = true) {
+  get.mockImplementation(async (url: string, config?: { query?: { status?: string | string[] } }) => {
     if (url === '/api/v1/treatment_plan/settings') return { data: { unified_odontogram_enabled: enabled } }
     if (url === treatmentsPath) return { data: rows, total: rows.length }
-    if (url === plansPath) return { data: config?.query?.status === planStatus ? [{ id: 'plan-demo' }] : [] }
+    if (url === plansPath) return { data: planStatus && config?.query?.status?.includes(planStatus) ? [{ id: 'plan-demo' }] : [] }
     if (url === `${plansPath}/plan-demo`) {
       return { data: {
         id: 'plan-demo', status: planStatus,
@@ -143,8 +143,8 @@ describe('UnifiedOdontogramView loose treatments', () => {
     expect(view.find('[data-testid="remove-loose"]').exists()).toBe(false)
   })
 
-  it('keeps the existing confirmed note and perform action without removal', async () => {
-    setupApi([treatment()], 'pending')
+  it.each(['pending', 'active'] as const)('keeps the confirmed note and perform action without removal: %s plan', async (status) => {
+    setupApi([treatment()], status)
     const view = await mountView()
     await view.find('[data-testid="unified-section-confirmed-plan-demo"] button').trigger('click')
     expect(view.find('[data-testid="confirmed-line-note"]').text()).toContain('unifiedOdontogram.confirmedLineNote')
@@ -205,6 +205,7 @@ describe('useUnifiedOdontogram.removeLoose', () => {
     [treatment('performed-demo', 'performed'), undefined],
     [treatment('budget-demo', 'planned', 'budget-item-demo'), undefined],
     [treatment('confirmed-demo'), 'pending'],
+    [treatment('accepted-demo'), 'active'],
     [treatment('draft-demo'), 'draft']
   ] as const)('rejects performed/existing, budget-linked and plan treatments: %j %s', async (row, status) => {
     setupApi([row], status)
