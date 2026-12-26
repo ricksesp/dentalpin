@@ -77,6 +77,12 @@ Al editar un usuario, solo se guardan los campos modificados. Si se rechaza alg�
 
 ## Personalizar Inicio
 
-Si puedes editar los ajustes de la clínica, pulsa **Personalizar** junto al saludo. Usa los interruptores para mostrar u ocultar tarjetas y las flechas para cambiar su orden dentro de cada bloque. **Guardar** aplica los cambios a toda la clínica. **Cancelar** descarta la edición.
+Si puedes editar los ajustes de la clínica, pulsa **Personalizar** junto al saludo. La tarjeta de primeros pasos se mantiene arriba mientras esté activa.
 
-Cada persona seguirá viendo solo las tarjetas para las que tenga permiso. La tarjeta de primeros pasos se mantiene arriba mientras esté activa. Para recuperar las tarjetas y el orden inicial, pulsa **Volver al diseño original** y confirma.
+- Arrastra una tarjeta por el asa para cambiar su posición, incluso entre grupos.
+- Tira del borde derecho para ajustar el ancho. En una tableta puedes elegir media fila o la fila entera, según el espacio disponible. En el móvil verás una columna y podrás ajustar el ancho para pantallas grandes con **−** y **+**.
+- Pulsa **Ocultar** para enviar una tarjeta a **Tarjetas ocultas**. Pulsa **+** junto a su nombre para recuperarla.
+
+Con el teclado usa **Tab** o **Mayús + Tab** para recorrer los controles y **Intro** o **Espacio** para activarlos. Las flechas de cada tarjeta cambian su posición y los botones **−** y **+** ajustan su ancho.
+
+**Guardar** aplica los cambios a toda la clínica. Cada persona sigue viendo solo las tarjetas para las que tiene permiso. **Cancelar** descarta la edición. Para recuperar las tarjetas, los anchos y el orden iniciales, pulsa **Volver al diseño original** y confirma.

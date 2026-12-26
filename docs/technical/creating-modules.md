@@ -703,6 +703,8 @@ stay flat above the sections.
 
 For each Home slot, set `labelKey` to the card title's i18n key (e.g. `dashboard.recent.title`). The [Home editor](home-layout.md) falls back to the stable, case-sensitive entry id. Keep ids unique across all five blocks. Permissions and conditions are evaluated before layout preferences.
 
+Home slots may specify `defaultWidth` and `minWidth` in twelfths (4, 6, 8 or 12). Hero cards start at 4, timeline at 12 and all others at 6. The minimum is 8 for timeline and 4 elsewhere. Keep the root flexible so it can fill its row. Test the narrowest card and single-column mobile layouts.
+
 Consume:
 
 ```vue

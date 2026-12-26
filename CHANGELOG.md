@@ -13,7 +13,7 @@ frontend as a Nuxt layer under its own Python package.
 
 ### Added
 
-- Administrators can show, hide and reorder Home cards for their clinic and restore the original layout.
+- Administrators can drag, resize, hide and restore Home cards across the clinic. Keyboard controls support the same changes.
 
 ### Changed
 

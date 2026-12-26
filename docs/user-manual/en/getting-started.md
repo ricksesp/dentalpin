@@ -77,6 +77,12 @@ When editing a user, only changed fields are saved. If a value is rejected, the 
 
 ## Customize Home
 
-If you can edit clinic settings, select **Customize** next to the greeting. Use the switches to show or hide cards and the arrows to change their order within each group. **Save** applies the changes to the whole clinic. **Cancel** discards your edits.
+If you can edit clinic settings, select **Customize** next to the greeting. The Getting started card stays first while active.
 
-Each person still sees only the cards their permissions allow. The Getting started card stays first while active. To bring back the original cards and order, select **Restore original layout** and confirm.
+- Drag a card by its handle to move it, even across groups.
+- Drag its right edge to resize it. Tablets offer half or full rows depending on available space. Phones show one column and let you set the width for larger screens using **−** and **+**.
+- Select **Hide** to send a card to **Hidden cards**. Select **+** next to its name to bring it back.
+
+Use **Tab** or **Shift + Tab** to move between controls and **Enter** or **Space** to activate them. Each card has arrow buttons to change its position and **−** and **+** buttons to adjust its width.
+
+**Save** applies the changes to the whole clinic. Each person still sees only the cards their permissions allow. **Cancel** discards your edits. To recover the original cards, widths and order, select **Restore original layout** and confirm.

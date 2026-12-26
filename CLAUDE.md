@@ -180,6 +180,8 @@ Adding a permission: return it from the module's `get_permissions()` (unprefixed
 
 ## Frontend patterns
 
+- [Home layout](docs/technical/home-layout.md) uses clinic settings. Resolve slots with permissions first, keep onboarding fixed and preserve inaccessible ids on save. Read v1 and v2, write v2.
+
 Composables:
 
 | Composable | Purpose |
