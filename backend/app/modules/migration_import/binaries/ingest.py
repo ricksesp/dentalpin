@@ -144,6 +144,7 @@ async def _find_stagings(db: AsyncSession, *, job_id: Any, sha256: str) -> list[
         )
         .order_by(FileStaging.canonical_uuid)
         .with_for_update()
+        .execution_options(populate_existing=True)
     )
     return list(result.scalars().all())
 
