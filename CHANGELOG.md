@@ -14,6 +14,7 @@ frontend as a Nuxt layer under its own Python package.
 ### Added
 
 - **Agenda:** the Visit days calendar shows colored appointment bars and visit dots, with daily counts by professional and improved contrast on blue chips (#1834).
+- **Users:** the professional's licence (colegiado) number can be set, changed and cleared in Settings → Users (when creating a user and in Edit user, for users who practise as professionals). It was already printed on informed consents but had no way to be entered.
 
 ### Changed
 

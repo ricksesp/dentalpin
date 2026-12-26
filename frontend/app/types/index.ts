@@ -140,6 +140,8 @@ export interface UserCreate {
   clinic_id?: string
   // Omitted → backend derives from role (true for dentist/hygienist)
   is_professional?: boolean
+  // Colegiado number (optional)
+  professional_id?: string | null
 }
 
 export interface UserUpdate {
@@ -149,6 +151,8 @@ export interface UserUpdate {
   role?: UserRole
   is_active?: boolean
   is_professional?: boolean
+  // Colegiado number; null or '' clears it, omitted leaves it unchanged
+  professional_id?: string | null
 }
 
 // Patient types
