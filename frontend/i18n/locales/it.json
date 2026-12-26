@@ -2221,6 +2221,11 @@
       "cta": "Apri il piano"
     },
     "viewDraftBudget": "Preventivo {number} (bozza)",
+    "nextSession": {
+      "instalment": "Prossima rata: {n} di {total}",
+      "session": "Prossima seduta: {n} di {total}",
+      "itemTotal": "Totale del trattamento: {amount}"
+    },
     "followup": {
       "subtitle": "Questi trattamenti pianificati della visita non sono stati contrassegnati come eseguiti:",
       "markPerformed": "Contrassegna come eseguiti",

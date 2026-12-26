@@ -2221,6 +2221,11 @@
       "cta": "योजना खोलें"
     },
     "viewDraftBudget": "उपचार अनुमान {number} (मसौदा)",
+    "nextSession": {
+      "instalment": "अगली किस्त: {total} में से {n}",
+      "session": "अगला सत्र: {total} में से {n}",
+      "itemTotal": "उपचार का कुल: {amount}"
+    },
     "followup": {
       "subtitle": "इस विज़िट के ये नियोजित उपचार किए गए के रूप में चिह्नित नहीं हुए:",
       "markPerformed": "किया गया चिह्नित करें",

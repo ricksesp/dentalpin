@@ -2221,6 +2221,11 @@
       "cta": "باز کردن طرح"
     },
     "viewDraftBudget": "برآورد هزینه {number} (پیش‌نویس)",
+    "nextSession": {
+      "instalment": "قسط بعدی: {n} از {total}",
+      "session": "جلسه بعدی: {n} از {total}",
+      "itemTotal": "جمع کل درمان: {amount}"
+    },
     "followup": {
       "subtitle": "این درمان‌های برنامه‌ریزی‌شده در این مراجعه به‌عنوان انجام‌شده ثبت نشده‌اند:",
       "markPerformed": "ثبت به‌عنوان انجام‌شده",

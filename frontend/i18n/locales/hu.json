@@ -2221,6 +2221,11 @@
       "cta": "Terv megnyitása"
     },
     "viewDraftBudget": "Árajánlat {number} (piszkozat)",
+    "nextSession": {
+      "instalment": "Következő részlet: {n}/{total}",
+      "session": "Következő alkalom: {n}/{total}",
+      "itemTotal": "A kezelés összesen: {amount}"
+    },
     "followup": {
       "subtitle": "A vizit alábbi tervezett kezelései nem lettek elvégzettként megjelölve:",
       "markPerformed": "Elvégzettként megjelöl",

@@ -36,7 +36,7 @@ related_paths:
   - backend/app/modules/agenda/frontend/pages/appointments/index.vue
   - backend/app/modules/agenda/frontend/pages/p/check-in/[token].vue
   - backend/app/modules/agenda/router.py
-last_verified_commit: 2fff8fb8
+last_verified_commit: 672c1eeb
 ---
 
 # Citas
@@ -173,6 +173,15 @@ escrito a mano.
   el dinero.
 - Si el paciente no tiene ningún plan con tratamientos pendientes, el
   selector lo explica en lugar de mostrar un selector vacío.
+- Un tratamiento que se paga en varias cuotas o sesiones (por ejemplo una
+  mensualidad de 12 cuotas) muestra el importe de su **siguiente cuota
+  pendiente** con la etiqueta *Siguiente cuota: 3 de 12* y el total del
+  tratamiento en pequeño. Los tratamientos por etapas con importes
+  distintos dicen *Siguiente sesión: 2 de 3* y el nombre de la etapa. La
+  etiqueta es la primera pendiente en el momento de marcar el trabajo
+  como realizado: marcar completa una sola cuota, y dos citas futuras
+  del mismo tratamiento no reservan una cuota cada una. El aviso al
+  finalizar la cita indica qué cuota se va a marcar.
 - Al elegir otro paciente se quitan los tratamientos seleccionados
   para el anterior, porque son suyos. Si quitas el paciente y vuelves
   a elegir el mismo, se conservan.

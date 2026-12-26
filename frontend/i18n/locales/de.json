@@ -2221,6 +2221,11 @@
       "cta": "Plan öffnen"
     },
     "viewDraftBudget": "Kostenvoranschlag {number} (Entwurf)",
+    "nextSession": {
+      "instalment": "Nächste Rate: {n} von {total}",
+      "session": "Nächste Sitzung: {n} von {total}",
+      "itemTotal": "Behandlung gesamt: {amount}"
+    },
     "followup": {
       "subtitle": "Diese geplanten Behandlungen des Termins wurden nicht als durchgeführt markiert:",
       "markPerformed": "Als durchgeführt markieren",

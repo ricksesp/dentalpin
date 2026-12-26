@@ -2221,6 +2221,11 @@
       "cta": "Ir al plan"
     },
     "viewDraftBudget": "Presupuesto {number} (borrador)",
+    "nextSession": {
+      "instalment": "Siguiente cuota: {n} de {total}",
+      "session": "Siguiente sesión: {n} de {total}",
+      "itemTotal": "Total del tratamiento: {amount}"
+    },
     "followup": {
       "subtitle": "Estos tratamientos del plan quedaron sin marcar como realizados:",
       "markPerformed": "Marcar como realizados",
