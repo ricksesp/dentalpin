@@ -2248,6 +2248,11 @@
       "cta": "Abrir plano"
     },
     "viewDraftBudget": "Orçamento {number} (rascunho)",
+    "nextSession": {
+      "instalment": "Próxima prestação: {n} de {total}",
+      "session": "Próxima sessão: {n} de {total}",
+      "itemTotal": "Total do tratamento: {amount}"
+    },
     "followup": {
       "subtitle": "Estes tratamentos do plano ficaram sem marcar como realizados:",
       "markPerformed": "Marcar como realizados",

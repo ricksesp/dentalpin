@@ -2248,6 +2248,11 @@
       "cta": "فتح الخطة"
     },
     "viewDraftBudget": "عرض السعر {number} (مسودة)",
+    "nextSession": {
+      "instalment": "القسط التالي: {n} من {total}",
+      "session": "الجلسة التالية: {n} من {total}",
+      "itemTotal": "إجمالي العلاج: {amount}"
+    },
     "followup": {
       "subtitle": "هذه العلاجات المخططة من الزيارة لم تُعلَّم كمنفّذة:",
       "markPerformed": "وضع علامة منفّذ",

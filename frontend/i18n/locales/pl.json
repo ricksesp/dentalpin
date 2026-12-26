@@ -2248,6 +2248,11 @@
       "cta": "Otwórz plan"
     },
     "viewDraftBudget": "Kosztorys {number} (szkic)",
+    "nextSession": {
+      "instalment": "Następna rata: {n} z {total}",
+      "session": "Następna wizyta: {n} z {total}",
+      "itemTotal": "Suma za leczenie: {amount}"
+    },
     "followup": {
       "subtitle": "Te zaplanowane leczenia z wizyty nie zostały oznaczone jako wykonane:",
       "markPerformed": "Oznacz jako wykonane",

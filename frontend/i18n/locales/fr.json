@@ -2248,6 +2248,11 @@
       "cta": "Ouvrir le plan"
     },
     "viewDraftBudget": "Devis {number} (brouillon)",
+    "nextSession": {
+      "instalment": "Prochaine échéance : {n} sur {total}",
+      "session": "Prochaine séance : {n} sur {total}",
+      "itemTotal": "Total du traitement : {amount}"
+    },
     "followup": {
       "subtitle": "Ces traitements planifiés de la visite n'ont pas été marqués comme réalisés :",
       "markPerformed": "Marquer comme réalisés",

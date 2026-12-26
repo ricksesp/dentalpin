@@ -2248,6 +2248,11 @@
       "cta": "ప్రణాళిక తెరవండి"
     },
     "viewDraftBudget": "అంచనా {number} (డ్రాఫ్ట్)",
+    "nextSession": {
+      "instalment": "తదుపరి వాయిదా: {total}లో {n}",
+      "session": "తదుపరి సెషన్: {total}లో {n}",
+      "itemTotal": "చికిత్స మొత్తం: {amount}"
+    },
     "followup": {
       "subtitle": "ఈ సందర్శనలోని ఈ ప్రణాళికాబద్ధ చికిత్సలు చేసినట్లు గుర్తించబడలేదు:",
       "markPerformed": "చేసినట్లు గుర్తించండి",

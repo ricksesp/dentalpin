@@ -2250,6 +2250,11 @@
       "cta": "Open plan"
     },
     "viewDraftBudget": "Quote {number} (draft)",
+    "nextSession": {
+      "instalment": "Next instalment: {n} of {total}",
+      "session": "Next session: {n} of {total}",
+      "itemTotal": "Treatment total: {amount}"
+    },
     "followup": {
       "subtitle": "These planned treatments from the visit weren't marked as performed:",
       "markPerformed": "Mark as performed",

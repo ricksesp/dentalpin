@@ -2248,6 +2248,11 @@
       "cta": "打开治疗计划"
     },
     "viewDraftBudget": "报价单 {number}（草稿）",
+    "nextSession": {
+      "instalment": "下一期：第 {n} 期，共 {total} 期",
+      "session": "下一次就诊：第 {n} 次，共 {total} 次",
+      "itemTotal": "治疗总价：{amount}"
+    },
     "followup": {
       "subtitle": "本次就诊中以下计划治疗项目未标记为已执行：",
       "markPerformed": "标记为已执行",
