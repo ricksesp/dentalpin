@@ -897,7 +897,7 @@ class DocumentPDFService:
             {body_html}
 
             <div class="footer">
-                {escape(labels["generated_by"])} | {escape(header["name"])}
+                {escape(header["name"])}
             </div>
         </body>
         </html>

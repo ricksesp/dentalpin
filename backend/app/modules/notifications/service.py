@@ -755,23 +755,19 @@ class NotificationService:
             use_tls=use_tls,
             use_ssl=use_ssl,
             default_from_email=from_email,
-            default_from_name="DentalPin",
+            default_from_name="",
         )
 
         # Send test email
         message = EmailMessage(
             to_email=to_email,
-            subject="DentalPin - Test de conexión SMTP",
+            subject="Test de conexión SMTP",
             body_html="""
             <html>
             <body style="font-family: sans-serif; padding: 20px;">
                 <h2>Conexión SMTP exitosa</h2>
                 <p>Este es un email de prueba de la configuración SMTP de tu clínica.</p>
                 <p>Si has recibido este mensaje, la configuración está funcionando correctamente.</p>
-                <hr>
-                <p style="color: #666; font-size: 12px;">
-                    Enviado desde DentalPin
-                </p>
             </body>
             </html>
             """,
@@ -912,21 +908,17 @@ class NotificationService:
 
         message = EmailMessage(
             to_email=to_email,
-            subject="DentalPin - Test de conexión de email",
+            subject="Test de conexión de email",
             body_html="""
             <html>
             <body style="font-family: sans-serif; padding: 20px;">
                 <h2>¡Conexión exitosa!</h2>
-                <p>Este es un email de prueba de DentalPin.</p>
+                <p>Este es un email de prueba.</p>
                 <p>Si has recibido este mensaje, la configuración de email está funcionando correctamente.</p>
-                <hr>
-                <p style="color: #666; font-size: 12px;">
-                    Enviado desde DentalPin
-                </p>
             </body>
             </html>
             """,
-            body_text="¡Conexión exitosa! Este es un email de prueba de DentalPin.",
+            body_text="¡Conexión exitosa! Este es un email de prueba.",
         )
 
         return await email_service.send(message)

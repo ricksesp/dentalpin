@@ -549,7 +549,7 @@ class PurchaseOrderPDFService:
 
             <div style="clear: both; padding-top: 30px;"></div>
             <div style="font-size: 8pt; color: #9ca3af; text-align: center; border-top: 1px solid #e5e7eb; padding-top: 10px;">
-                {labels["generated_by"]} DentalPin | {generated_at}
+                {generated_at}
             </div>
         </body>
         </html>"""
