@@ -1,4 +1,20 @@
 {
+  "dashboard": {
+    "layout": {
+      "customize": "Personalizar",
+      "title": "Personalizar o início",
+      "description": "Escolha os cartões para toda a clínica e organize-os em cada grupo. As permissões individuais continuam valendo.",
+      "hero": "Resumo",
+      "timeline": "Agenda do dia",
+      "attention": "Requer atenção",
+      "activity": "Atividade",
+      "widgets": "Outros cartões",
+      "up": "Mover {name} para cima",
+      "down": "Mover {name} para baixo",
+      "reset": "Restaurar layout original",
+      "confirm": "Restaurar o layout original do início para toda a clínica?"
+    }
+  },
   "actions": {
     "save": "Salvar"
   },

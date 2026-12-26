@@ -1258,6 +1258,20 @@
     }
   },
   "dashboard": {
+    "layout": {
+      "customize": "Personalizza",
+      "title": "Personalizza la pagina iniziale",
+      "description": "Scegli le schede per tutto lo studio e ordinale in ciascun gruppo. Restano validi i permessi individuali.",
+      "hero": "Riepilogo",
+      "timeline": "Agenda del giorno",
+      "attention": "Da verificare",
+      "activity": "Attività",
+      "widgets": "Altre schede",
+      "up": "Sposta su {name}",
+      "down": "Sposta giù {name}",
+      "reset": "Ripristina disposizione originale",
+      "confirm": "Ripristinare la disposizione originale per tutto lo studio?"
+    },
     "greetings": {
       "morning": "Buongiorno",
       "afternoon": "Buon pomeriggio",

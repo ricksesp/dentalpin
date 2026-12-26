@@ -11,6 +11,7 @@ const usePatientsOnboardingState = () =>
 export default defineNuxtPlugin(() => {
   registerSlot('dashboard.activity', {
     id: 'patients.dashboard.recent',
+    labelKey: 'dashboard.recent.title',
     component: defineAsyncComponent(() => import('../components/home/RecentPatientsPanel.vue')),
     order: 10,
     permission: PERMISSIONS.patients.read

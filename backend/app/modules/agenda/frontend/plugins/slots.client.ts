@@ -5,6 +5,7 @@ import { PERMISSIONS } from '~~/app/config/permissions'
 export default defineNuxtPlugin(() => {
   registerSlot('dashboard.hero', {
     id: 'agenda.dashboard.todayAppointments',
+    labelKey: 'dashboard.todayKpi.title',
     component: defineAsyncComponent(() => import('../components/home/TodayAppointmentsTile.vue')),
     order: 10,
     permission: PERMISSIONS.appointments.read
@@ -12,6 +13,7 @@ export default defineNuxtPlugin(() => {
 
   registerSlot('dashboard.hero', {
     id: 'agenda.dashboard.inClinicNow',
+    labelKey: 'dashboard.inClinic.title',
     component: defineAsyncComponent(() => import('../components/home/InClinicNowTile.vue')),
     order: 20,
     permission: PERMISSIONS.appointments.read
@@ -19,6 +21,7 @@ export default defineNuxtPlugin(() => {
 
   registerSlot('dashboard.timeline', {
     id: 'agenda.dashboard.todayTimeline',
+    labelKey: 'dashboard.timeline.title',
     component: defineAsyncComponent(() => import('../components/home/TodayTimelineStrip.vue')),
     order: 10,
     permission: PERMISSIONS.appointments.read
@@ -26,6 +29,7 @@ export default defineNuxtPlugin(() => {
 
   registerSlot('dashboard.attention', {
     id: 'agenda.dashboard.unconfirmed',
+    labelKey: 'dashboard.unconfirmed.title',
     component: defineAsyncComponent(() => import('../components/home/UnconfirmedPanel.vue')),
     order: 10,
     permission: PERMISSIONS.appointments.read

@@ -1258,6 +1258,20 @@
     }
   },
   "dashboard": {
+    "layout": {
+      "customize": "自定义",
+      "title": "自定义首页",
+      "description": "为整个诊所选择卡片并调整各组内的顺序。每位用户的权限仍然有效。",
+      "hero": "概览",
+      "timeline": "今日日程",
+      "attention": "需要关注",
+      "activity": "动态",
+      "widgets": "其他卡片",
+      "up": "上移{name}",
+      "down": "下移{name}",
+      "reset": "恢复初始布局",
+      "confirm": "为整个诊所恢复首页初始布局？"
+    },
     "greetings": {
       "morning": "早上好",
       "afternoon": "下午好",

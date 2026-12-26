@@ -1258,6 +1258,20 @@
     }
   },
   "dashboard": {
+    "layout": {
+      "customize": "Anpassen",
+      "title": "Startseite anpassen",
+      "description": "Wählen Sie Karten für die gesamte Praxis und ordnen Sie sie innerhalb jeder Gruppe an. Die persönlichen Berechtigungen gelten weiterhin.",
+      "hero": "Übersicht",
+      "timeline": "Tagesplan",
+      "attention": "Handlungsbedarf",
+      "activity": "Aktivität",
+      "widgets": "Weitere Karten",
+      "up": "{name} nach oben",
+      "down": "{name} nach unten",
+      "reset": "Ursprüngliches Layout wiederherstellen",
+      "confirm": "Ursprüngliches Layout der Startseite für die gesamte Praxis wiederherstellen?"
+    },
     "greetings": {
       "morning": "Guten Morgen",
       "afternoon": "Guten Tag",

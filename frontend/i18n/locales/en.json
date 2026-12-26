@@ -1258,6 +1258,20 @@
     }
   },
   "dashboard": {
+    "layout": {
+      "customize": "Customize",
+      "title": "Customize Home",
+      "description": "Choose which cards the whole clinic sees and reorder them within each group. Each person’s permissions still apply.",
+      "hero": "Overview",
+      "timeline": "Daily schedule",
+      "attention": "Needs attention",
+      "activity": "Activity",
+      "widgets": "Other cards",
+      "up": "Move {name} up",
+      "down": "Move {name} down",
+      "reset": "Restore original layout",
+      "confirm": "Restore the original Home layout for the whole clinic?"
+    },
     "greetings": {
       "morning": "Good morning",
       "afternoon": "Good afternoon",

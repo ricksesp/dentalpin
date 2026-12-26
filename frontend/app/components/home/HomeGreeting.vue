@@ -56,6 +56,9 @@ const canWritePatients = computed(() => can(PERMISSIONS.patients.write))
     :subtitle="formattedDate"
   >
     <template #actions>
+      <ClientOnly v-if="can(PERMISSIONS.admin.clinicWrite)">
+        <DashboardLayoutEditor />
+      </ClientOnly>
       <UButton
         v-if="canWritePatients"
         to="/patients?new=1"

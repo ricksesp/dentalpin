@@ -1258,6 +1258,20 @@
     }
   },
   "dashboard": {
+    "layout": {
+      "customize": "Personalizar",
+      "title": "Personalizar Inicio",
+      "description": "Elige qué tarjetas verá toda la clínica y ordénalas dentro de cada bloque. Se respetan los permisos de cada persona.",
+      "hero": "Resumen",
+      "timeline": "Agenda del día",
+      "attention": "Requiere atención",
+      "activity": "Actividad",
+      "widgets": "Otras tarjetas",
+      "up": "Subir {name}",
+      "down": "Bajar {name}",
+      "reset": "Volver al diseño original",
+      "confirm": "¿Restablecer el diseño original de Inicio para toda la clínica?"
+    },
     "greetings": {
       "morning": "Buenos días",
       "afternoon": "Buenas tardes",

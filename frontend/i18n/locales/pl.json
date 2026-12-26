@@ -1258,6 +1258,20 @@
     }
   },
   "dashboard": {
+    "layout": {
+      "customize": "Dostosuj",
+      "title": "Dostosuj stronę główną",
+      "description": "Wybierz karty dla całej kliniki i ustaw ich kolejność w każdej grupie. Uprawnienia użytkowników nadal obowiązują.",
+      "hero": "Podsumowanie",
+      "timeline": "Plan dnia",
+      "attention": "Wymaga uwagi",
+      "activity": "Aktywność",
+      "widgets": "Inne karty",
+      "up": "Przesuń {name} w górę",
+      "down": "Przesuń {name} w dół",
+      "reset": "Przywróć pierwotny układ",
+      "confirm": "Przywrócić pierwotny układ strony głównej dla całej kliniki?"
+    },
     "greetings": {
       "morning": "Dzień dobry",
       "afternoon": "Dzień dobry",

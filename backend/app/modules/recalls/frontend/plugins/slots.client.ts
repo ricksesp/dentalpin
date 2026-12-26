@@ -45,6 +45,7 @@ export default defineNuxtPlugin(() => {
   // Dashboard widget — counters strip.
   registerSlot('dashboard.attention', {
     id: 'recalls.dashboard.due-overdue',
+    labelKey: 'recalls.dashboard.title',
     component: defineAsyncComponent(() => import('../components/RecallDashboardWidget.vue')),
     permission: PERMISSIONS.recalls.read,
     order: 30

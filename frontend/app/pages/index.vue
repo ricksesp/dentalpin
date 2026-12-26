@@ -1,11 +1,13 @@
 <script setup lang="ts">
 const { resolve } = useModuleSlots()
+const { apply } = useDashboardLayout()
+const cards = (name: string) => apply(resolve(name, {}))
 
-const heroEntries = computed(() => resolve('dashboard.hero', {}))
-const timelineEntries = computed(() => resolve('dashboard.timeline', {}))
-const attentionEntries = computed(() => resolve('dashboard.attention', {}))
-const activityEntries = computed(() => resolve('dashboard.activity', {}))
-const widgetEntries = computed(() => resolve('dashboard.widgets', {}))
+const heroEntries = computed(() => cards('dashboard.hero'))
+const timelineEntries = computed(() => cards('dashboard.timeline'))
+const attentionEntries = computed(() => cards('dashboard.attention'))
+const activityEntries = computed(() => cards('dashboard.activity'))
+const widgetEntries = computed(() => cards('dashboard.widgets'))
 
 const hasAnyContent = computed(() =>
   heroEntries.value.length
@@ -34,17 +36,21 @@ useHead({ title: () => t('nav.dashboard') })
     <ClientOnly>
       <section
         v-if="heroEntries.length > 0"
-        class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"
+        class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 empty:hidden"
       >
-        <ModuleSlot
-          name="dashboard.hero"
+        <component
+          :is="entry.component"
+          v-for="entry in heroEntries"
+          :key="entry.id"
           :ctx="{}"
         />
       </section>
 
       <section v-if="timelineEntries.length > 0">
-        <ModuleSlot
-          name="dashboard.timeline"
+        <component
+          :is="entry.component"
+          v-for="entry in timelineEntries"
+          :key="entry.id"
           :ctx="{}"
         />
       </section>
@@ -57,8 +63,10 @@ useHead({ title: () => t('nav.dashboard') })
           v-if="attentionEntries.length > 0"
           class="space-y-6"
         >
-          <ModuleSlot
-            name="dashboard.attention"
+          <component
+            :is="entry.component"
+            v-for="entry in attentionEntries"
+            :key="entry.id"
             :ctx="{}"
           />
         </div>
@@ -67,16 +75,20 @@ useHead({ title: () => t('nav.dashboard') })
           class="space-y-6"
           :class="{ 'lg:col-span-2': attentionEntries.length === 0 }"
         >
-          <ModuleSlot
-            name="dashboard.activity"
+          <component
+            :is="entry.component"
+            v-for="entry in activityEntries"
+            :key="entry.id"
             :ctx="{}"
           />
         </div>
       </section>
 
       <section v-if="widgetEntries.length > 0">
-        <ModuleSlot
-          name="dashboard.widgets"
+        <component
+          :is="entry.component"
+          v-for="entry in widgetEntries"
+          :key="entry.id"
           :ctx="{}"
         />
       </section>
