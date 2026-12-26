@@ -37,7 +37,7 @@ related_permissions:
 related_paths:
   - backend/app/modules/budget/frontend/pages/budgets/[id].vue
   - backend/app/modules/budget/router.py
-last_verified_commit: 4c541872
+last_verified_commit: c02ce645
 ---
 
 # Budget detail
@@ -97,7 +97,7 @@ signed, invoiced, or renegotiated.
 
 With `budget.read`, choose **⋯ → View PDF** to review the quote without downloading it. Drafts show a watermark. The signed PDF download remains separate.
 
-1. With `budget.write`, choose **Send to patient** and select a channel. Email queues the quote as a PDF attachment. The system template omits the [public link](./p_budget_token.md), which remains available separately.
+1. With `budget.write`, choose **Send to patient** and select a channel. Email queues the quote as a PDF attachment alongside the [public link](./p_budget_token.md) (unless disabled in Notification settings).
 2. For manual WhatsApp, finish in the tray using **Open with PDF**. **Mark as sent** only records hand delivery.
 3. In `sent`, choose **Send again** to deliver the same version. History records the new send and reminders count from that date. The status stays the same.
 

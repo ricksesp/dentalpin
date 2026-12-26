@@ -8,7 +8,7 @@ Heavy subscriber + now a publisher. See ADR 0016.
 
 ## Document delivery (#1714)
 
-The `budget.sent` and `invoice.sent` handlers enqueue `_pdf_id` as a UUID string. Only the matching event and template pair can promote it to adapter metadata. Keep it out of provider template variables. The email adapter resolves the document by clinic and checks patient, address and status at each attempt. Missing or stale documents are skipped. Rendering failures retry through the outbox without storing the PDF or sending an incomplete email. System quote emails omit `public_url`. It remains available for clinic overrides and provider templates.
+The `budget.sent` and `invoice.sent` handlers enqueue `_pdf_id` as a UUID string. Only the matching event and template pair can promote it to adapter metadata. Keep it out of provider template variables. The email adapter resolves the document by clinic and checks patient, address and status at each attempt. Missing or stale documents are skipped. Rendering failures retry through the outbox without storing the PDF or sending an incomplete email. Bundled quote emails and WhatsApp defaults keep `public_url` by default alongside the PDF; `settings.budget_public_link.enabled` (default `true`, no migration) blanks `public_url` in one place (`apply_budget_public_link_policy`) across quote sends, reminders, WhatsApp drafts, retries and message-detail rerenders when turned off.
 ## Appointment calendars (#1724)
 
 `settings.appointment_calendar.enabled` in the clinic notification JSON defaults to off. The email adapter reads the clinic and patient-scoped visit at delivery, including retries. Keep calendar bytes and links out of the outbox and other channels. If calendar preparation fails, the email adapter logs the exception and sends the email without the attachment or link. The editor uses synthetic examples independently of delivery settings. An imported file or Google Calendar copy may require manual changes.
@@ -138,7 +138,7 @@ and locale. Read holders can preview with a synthetic context. Write holders
 can save or restore email and manual WhatsApp copy. SMS and Push are
 read-only. The editor validates the supported Jinja subset and optional
 variables. Keep `template_variables.py` aligned with the event producers.
-Manual WhatsApp restore validates and saves the system text or a plain-text default built from the localized bundled title. Appointments include date and time. Only quote reminders include the optional link in the default copy. Only explicit restoration writes this fallback. A missing or invalid default leaves the saved row untouched.
+Manual WhatsApp restore validates and saves the system text or a plain-text default built from the localized bundled title. Appointments include date and time. Quote links are optional. Only explicit restoration writes this fallback. A missing or invalid default leaves the saved row untouched.
 
 The email editor includes `booking_confirmation`, `booking_rejection`, and `booking_staff_alert` when online booking is active (#1589, #1728). All three are email-only (`EMAIL_ONLY_KEYS`, 422 `email_only` on other channels) and must stay out of patient notification preferences, auto-send switches, and manual sends. `booking_staff_alert` is restricted to appointment date, time, professional, catalog reason and inbox URL; `booking_confirmation` and `booking_rejection` expose the requester variables queued by `online_booking/service.py`. DB-seeded system email templates extending `base.html` or wrapping plain text in `{% autoescape false %}` are unwrapped into editable fragments on selection.
 
@@ -232,7 +232,7 @@ and `appointment_*` / `budget_sent` / `budget_accepted` require
   claims delivery.
 - **Templates are i18n-aware** (Spanish UI strings). Never hardcode
   copy in handlers — use a template.
-- All bundled `budget_sent` locales show the optional custom message and omit the public URL. See `tests/test_budget_sent_email_template.py`.
+- All bundled `budget_sent` locales show the optional custom message and the `{% if public_url %}` online-link button (suppressed when `settings.budget_public_link.enabled` is false). See `tests/test_budget_sent_email_template.py`.
 - **An email subject comes from a template, never from the key** (#1204).
   A `notification_templates` row's `subject` wins; without one the email
   adapter passes `None` and `EmailService` uses the file template's

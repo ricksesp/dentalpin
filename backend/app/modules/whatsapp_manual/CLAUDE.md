@@ -6,7 +6,7 @@ job on activation and owns an Alembic branch and the declaration table.
 
 ## Document delivery (#1714)
 
-Tray items optionally expose `budget_id` or `invoice_id` for staff document sends. The selected draft preloads one PDF through its authenticated read route. Always call `/tray/{id}/open` on confirmation, including native sharing. It checks `unavailable_reason` and document ownership. The sequence stops at a document. Only a separate declaration marks it sent. Document drafts use the bundled title if no text is configured and blank the public link variable.
+Tray items optionally expose `budget_id` or `invoice_id` for staff document sends. The selected draft preloads one PDF through its authenticated read route. Always call `/tray/{id}/open` on confirmation, including native sharing. It checks `unavailable_reason` and document ownership. The sequence stops at a document. Only a separate declaration marks it sent. Document drafts use the bundled title if no text is configured (appending the optional `public_url` line for quotes) and pass through the `public_url` resolved by the notifications gateway (`settings.budget_public_link.enabled`).
 
 ## Home reminders (#1587)
 

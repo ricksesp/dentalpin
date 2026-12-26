@@ -37,7 +37,7 @@ related_permissions:
 related_paths:
   - backend/app/modules/budget/frontend/pages/budgets/[id].vue
   - backend/app/modules/budget/router.py
-last_verified_commit: 4c541872
+last_verified_commit: c02ce645
 ---
 
 # Detalle del presupuesto
@@ -104,7 +104,7 @@ Desde aquí se mueve el presupuesto por todo su flujo
 
 Con `budget.read`, abre **⋯ → Ver PDF** para revisar el presupuesto sin descargarlo. Los borradores llevan marca de agua. La descarga del PDF firmado sigue siendo independiente.
 
-1. Con `budget.write`, pulsa **Enviar al paciente** y elige el canal. El correo se encola con el PDF adjunto. La plantilla de sistema omite el [enlace público](./p_budget_token.md), que sigue disponible por separado.
+1. Con `budget.write`, pulsa **Enviar al paciente** y elige el canal. El correo se encola con el PDF adjunto junto al [enlace público](./p_budget_token.md) (salvo que esté desactivado en Ajustes de notificaciones).
 2. Si la clínica usa WhatsApp manual, completa el envío en la bandeja con **Abrir con PDF**. **Marcar como enviado** solo registra la entrega en mano.
 3. En estado `sent`, pulsa **Enviar de nuevo** para repetir el envío de la misma versión. El historial registra el envío y los recordatorios cuentan desde esa fecha. El estado se mantiene.
 
