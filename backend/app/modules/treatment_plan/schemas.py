@@ -69,6 +69,9 @@ class TreatmentBrief(BaseModel):
     catalog_item: CatalogItemBrief | None = None
     price_snapshot: Decimal | None = None
     notes: str | None = None
+    # Set when the treatment was deleted from the odontogram; its plan line may
+    # still be ``pending`` and must not be offered for booking.
+    deleted_at: datetime | None = None
     teeth: list[TreatmentToothBrief] = Field(default_factory=list)
 
 
