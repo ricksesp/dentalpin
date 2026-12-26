@@ -107,7 +107,9 @@ def _normalize_id_document(value: str | None, relationship: str) -> str | None:
 
 
 def _signer_id_proposal(patient, overrides: dict) -> str | None:
-    """The patient's ID number (recorded, or typed for this consent), to prefill the field when they sign themselves.
+    """The patient's ID number, to prefill the field when they sign themselves.
+
+    The recorded one, or the one staff typed for this consent.
 
     ``None`` when there is none or it would not pass the signer check.
     """
