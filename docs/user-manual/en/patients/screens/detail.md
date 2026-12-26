@@ -43,7 +43,7 @@ related_paths:
   - backend/app/modules/notifications/message_detail.py
   - backend/app/modules/treatment_plan/frontend/components/clinical/UnifiedOdontogramView.vue
   - backend/app/modules/treatment_plan/frontend/composables/useUnifiedOdontogram.ts
-last_verified_commit: 0f557909
+last_verified_commit: 672c1eeb
 screenshots:
   - patients/document-type-after.png
   - treatment_plan/06-suelto-planned.png
@@ -62,6 +62,8 @@ dental chart, medical history). Every block is also a deep link —
 one click reaches the detail.
 
 **Edit → Demographics** also edits the patient's **Address** (street, city, postal code, province and country), the one shown on the *Contact* card. Invoices use it while the billing address is empty.
+
+On the **Info** tab, the *Personal info* and *Contact* cards always show gender, document, profession, workplace, notes and address; a missing value appears as an em dash (—), so incomplete records are easy to spot and fix with **Edit**.
 
 In **Edit → Demographics**, open **Document type** to see the full options, even when no document type has been selected yet.
 

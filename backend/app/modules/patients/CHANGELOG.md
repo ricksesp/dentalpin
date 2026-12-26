@@ -2,6 +2,7 @@
 
 ## Unreleased
 - feat(#1778): `ClinicalTab` exposes the `patient.diagnosis.view` slot (ctx `{ patientId, readonly? }`) so modules can replace the Diagnosis mode without `patients` importing them; when no entry matches, the classic `DiagnosisModeContainer` renders unchanged.
+- fix(#1866): the patient record's Personal info and Contact cards always show gender, document, profession, workplace, notes and address, with an em dash when empty, instead of hiding the row.
 - feat: the **Edit demographics** modal edits the patient's home address (street, city, postal code, province, country). The field was stored, imported and shown on the Contact card, but could not be changed after creation.
 - feat(#1688): set browser tab titles for `/patients` (`Patients · DentalPin`) and `/patients/[id]` (privacy-safe first name + first surname initial, e.g. `María G. · DentalPin`, falling back to `Patients · DentalPin` while loading or on error).
 - refactor: `secondary_phone_match` is public; telephony uses it for the caller match.

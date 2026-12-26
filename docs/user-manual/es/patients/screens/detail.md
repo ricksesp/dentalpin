@@ -43,7 +43,7 @@ related_paths:
   - backend/app/modules/notifications/message_detail.py
   - backend/app/modules/treatment_plan/frontend/components/clinical/UnifiedOdontogramView.vue
   - backend/app/modules/treatment_plan/frontend/composables/useUnifiedOdontogram.ts
-last_verified_commit: 0f557909
+last_verified_commit: 672c1eeb
 screenshots:
   - patients/document-type-after.png
   - treatment_plan/06-suelto-planned.png
@@ -62,6 +62,8 @@ agenda, cobros, odontograma, historial médico). Los bloques son
 también deep-links — un click llega al detalle.
 
 En **Editar → Datos demográficos** también editas la **Dirección** del paciente (calle, ciudad, código postal, provincia y país), la que aparece en la tarjeta *Contacto*. Las facturas la usan cuando la dirección de facturación está vacía.
+
+En la pestaña **Info**, las tarjetas *Datos personales* y *Contacto* muestran siempre género, documento, profesión, lugar de trabajo, notas y dirección; si falta un dato aparece un guion largo (—), así que los registros incompletos se detectan y se completan fácilmente con **Editar**.
 
 En **Editar → Datos demográficos**, abre **Tipo de documento** para ver las opciones completas, aunque todavía no hayas seleccionado ninguna.
 
