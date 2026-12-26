@@ -34,6 +34,7 @@ from app.core.plugins.processor import PendingProcessor
 from app.core.plugins.service import ModuleService
 from app.core.scheduler import init_scheduler, shutdown_scheduler
 from app.core.schemas import ErrorResponse
+from app.core.ui_layout.router import router as ui_layout_router
 from app.database import async_session_maker, engine, get_db
 
 logger = logging.getLogger(__name__)
@@ -270,6 +271,7 @@ async def global_exception_handler(request: Request, exc: Exception) -> JSONResp
 
 # Mount auth router
 app.include_router(auth_router, prefix="/api/v1")
+app.include_router(ui_layout_router, prefix="/api/v1")
 app.include_router(mfa_router, prefix="/api/v1")
 app.include_router(roles_router, prefix="/api/v1")
 
