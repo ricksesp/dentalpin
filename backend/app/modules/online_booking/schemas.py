@@ -363,6 +363,12 @@ class AcceptOut(BaseModel):
     appointment_id: UUID
 
 
+class StaffSlots(BaseModel):
+    """Free start times for the accept calendar (UTC instants, clinic-day grouping in the UI)."""
+
+    slots: list[datetime]
+
+
 class BookingRequestOut(BaseModel):
     id: UUID
     status: str

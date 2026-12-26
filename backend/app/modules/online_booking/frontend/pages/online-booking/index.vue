@@ -370,6 +370,39 @@ function close() {
   searchVersion++
 }
 
+// Calendar of free times for the chosen professional (reception picks the new slot).
+const freeSlots = ref<string[]>([])
+const slotsLoading = ref(false)
+const calendarMonth = ref('')
+let slotsVersion = 0
+
+async function loadFreeSlots() {
+  const row = selected.value
+  if (action.value !== 'accept' || !row || !professionalId.value || !calendarMonth.value || !Number(duration.value)) {
+    freeSlots.value = []
+    return
+  }
+  const version = ++slotsVersion
+  slotsLoading.value = true
+  try {
+    const params = new URLSearchParams({ professional_id: professionalId.value, from_day: calendarMonth.value, days: '42', duration_minutes: String(Math.min(480, Math.max(5, Number(duration.value)))) })
+    if (cabinetId.value !== '__none__') params.set('cabinet_id', cabinetId.value)
+    const result = await api.get<ApiResponse<{ slots: string[] }>>(`/api/v1/online_booking/requests/${row.id}/free-slots?${params}`, { errorToast: false })
+    if (version === slotsVersion) freeSlots.value = result.data.slots
+  } catch {
+    if (version === slotsVersion) freeSlots.value = []
+  } finally {
+    if (version === slotsVersion) slotsLoading.value = false
+  }
+}
+watch([() => selected.value?.id, action, professionalId, cabinetId, duration, calendarMonth], () => {
+  void loadFreeSlots()
+})
+function pickFromCalendar(value: { date: string, time: string }) {
+  acceptDate.value = value.date
+  acceptTime.value = value.time
+}
+
 watch(patientQuery, () => {
   searchVersion++
   patientResults.value = []
@@ -1221,6 +1254,27 @@ onMounted(load)
                   class="w-full"
                 />
               </UFormField>
+            </div>
+            <div class="space-y-1">
+              <p class="text-sm font-medium">
+                {{ t('onlineBooking.calendarTitle') }}
+              </p>
+              <AcceptCalendar
+                v-if="professionalId"
+                :slots="freeSlots"
+                :zone="clinicZone()"
+                :date="acceptDate"
+                :time="acceptTime"
+                :loading="slotsLoading"
+                @month="calendarMonth = $event"
+                @pick="pickFromCalendar"
+              />
+              <p
+                v-else
+                class="text-sm text-muted"
+              >
+                {{ t('onlineBooking.calendarChooseProfessional') }}
+              </p>
             </div>
             <fieldset class="space-y-2">
               <legend class="text-sm font-medium">

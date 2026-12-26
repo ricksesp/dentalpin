@@ -6,6 +6,7 @@ related_endpoints:
   - GET /api/v1/online_booking/requests
   - GET /api/v1/online_booking/requests/count
   - GET /api/v1/online_booking/requests/{request_id}/patient-suggestions
+  - GET /api/v1/online_booking/requests/{request_id}/free-slots
   - POST /api/v1/online_booking/requests/{request_id}/accept
   - POST /api/v1/online_booking/requests/{request_id}/reject
   - GET /api/v1/online_booking/settings/integration
@@ -74,3 +75,5 @@ To connect an integration, an administrator opens **Public page settings**, save
 **Replace secret** creates a new one and the old one stops working at once; use it if the secret may have leaked or when you change provider. **Close access** stops the integration from sending requests; those already received stay in the list. DentalPin keeps no record of who changes the secret or when: note it elsewhere if you need it.
 
 These requests do not go through the public page or its privacy link. Agree with the integration provider that it tells the person, during the call or chat, who is collecting their data and why.
+
+The form also shows a month calendar with the free times of the chosen professional: days with free times are green, closed days are dimmed. Pick a day and a time to fill the date and time fields (they stay editable).

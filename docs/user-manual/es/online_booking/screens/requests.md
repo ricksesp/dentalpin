@@ -6,6 +6,7 @@ related_endpoints:
   - GET /api/v1/online_booking/requests
   - GET /api/v1/online_booking/requests/count
   - GET /api/v1/online_booking/requests/{request_id}/patient-suggestions
+  - GET /api/v1/online_booking/requests/{request_id}/free-slots
   - POST /api/v1/online_booking/requests/{request_id}/accept
   - POST /api/v1/online_booking/requests/{request_id}/reject
   - GET /api/v1/online_booking/settings/integration
@@ -74,3 +75,5 @@ Para conectar una integración, un administrador abre **Ajustes de la página p�
 **Sustituir secreto** crea uno nuevo y el anterior deja de funcionar de inmediato; úsalo si el secreto ha podido filtrarse o al cambiar de proveedor. **Cerrar acceso** impide que la integración envíe solicitudes; las ya recibidas siguen en la lista. DentalPin no guarda quién cambia el secreto ni cuándo: anótalo aparte si lo necesitas.
 
 Estas solicitudes no pasan por la página pública ni por su enlace de privacidad. Acuerda con el proveedor de la integración que informe a la persona, durante la llamada o el chat, de quién recoge sus datos y para qué.
+
+El formulario también muestra un calendario mensual con las horas libres del profesional elegido: los días con huecos salen en verde y los cerrados, apagados. Elige un día y una hora para rellenar Fecha y Hora (siguen siendo editables).
