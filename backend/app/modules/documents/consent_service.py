@@ -34,6 +34,7 @@ from app.modules.patients.schemas import PatientExtendedUpdate
 from app.modules.patients.service import PatientService
 
 from .consent_markdown import render_consent_body
+from .consent_pdf import _patient_birth, _patient_id_document
 from .consent_variables import (
     COMPLETABLE_VARIABLES,
     build_values,
@@ -103,6 +104,20 @@ def _normalize_id_document(value: str | None, relationship: str) -> str | None:
         raise ConsentValidationError("Signer ID document is invalid")
     normalized = compact.upper()
     return normalized
+
+
+def _signer_id_proposal(patient, overrides: dict) -> str | None:
+    """The patient's ID number (recorded, or typed for this consent), to prefill the field when they sign themselves.
+
+    ``None`` when there is none or it would not pass the signer check.
+    """
+    number = (patient.national_id or overrides.get("patient_id_document") or "").strip()
+    if not number:
+        return None
+    try:
+        return _normalize_id_document(number, "patient")
+    except ConsentValidationError:
+        return None
 
 
 def _signing_url(token: str) -> str:
@@ -649,12 +664,17 @@ class ConsentService:
         if not patient or not clinic:
             raise ConsentNotFoundError("Consent not found")
         professional = await db.get(User, doc.professional_id) if doc.professional_id else None
+        overrides = doc.content.get("overrides") or {}
         payload = {
             "title": doc.title,
             "text": doc.content["text"],
             # The page renders this, never ``text`` (#1171). Same renderer as the PDF.
             "body_html": render_consent_body(doc.content["text"]),
             "patient": f"{patient.first_name} {patient.last_name}",
+            # Same values the signed PDF prints, so the page and the PDF agree (#1871).
+            "patient_id_document": _patient_id_document(patient, overrides),
+            "patient_birth": _patient_birth(patient, overrides, link.locale),
+            "signer_id_proposal": _signer_id_proposal(patient, overrides),
             "clinic": clinic.name,
             "purpose": link.purpose,
             "locale": link.locale,
