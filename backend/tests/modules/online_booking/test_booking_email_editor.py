@@ -25,11 +25,13 @@ COMMON = {
     "clinic_address",
 }
 EXPECTED = {
-    "booking_confirmation": COMMON | {"confirm_url", "expires_minutes"},
+    "booking_received": COMMON,
+    "booking_confirmation": COMMON | {"confirm_url", "expires_minutes", "expires_hours"},
     "booking_rejection": COMMON | {"rejection_message"},
 }
 EXPECTED_OPTIONAL = {
-    "booking_confirmation": {"clinic_phone", "clinic_address"},
+    "booking_received": {"clinic_phone", "clinic_address"},
+    "booking_confirmation": {"clinic_phone", "clinic_address", "expires_hours"},
     "booking_rejection": {"clinic_phone", "clinic_address", "rejection_message"},
 }
 
