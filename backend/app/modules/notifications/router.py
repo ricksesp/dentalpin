@@ -310,6 +310,7 @@ def _settings_response(
         fallback_enabled=settings.fallback_enabled,
         sms_daily_limit=settings.sms_daily_limit,
         manual_channels=list(settings.manual_channels or []),
+        care_without_consent=bool(settings.care_without_consent),
         settings=settings.settings,
         available_channels=available_channels,
         open_days_status=open_days_status,
