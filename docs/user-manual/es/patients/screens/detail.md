@@ -288,6 +288,8 @@ tarjeta de **Pendiente de cobrar** al principio.
 
 Las facturas importadas con el distintivo **Histórica** siguen visibles en la sección de facturación de la ficha. Su importe pendiente es cero y el saldo del paciente se conserva.
 
+La tabla de facturas de la ficha se ordena pulsando cualquier cabecera (Número, Fecha, Estado, Total, Pendiente); pulsar de nuevo invierte el orden. Por defecto salen primero las más recientes, y el orden vale para todas las páginas, no solo para la visible.
+
 ## Pestaña Presupuestos
 
 **Administración → Presupuestos** lista los presupuestos del paciente. Los

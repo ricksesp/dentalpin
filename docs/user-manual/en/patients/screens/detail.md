@@ -284,6 +284,8 @@ a **Pending to charge** card at the top.
 
 Imported invoices marked **Historical** remain visible in the billing section of the patient record. They add no pending amount and do not change the patient ledger.
 
+The record's invoice table sorts by any column header (Number, Date, Status, Total, Pending); clicking again reverses the order. The newest invoices come first by default, and the order applies across every page, not just the visible one.
+
 ## Budgets tab
 
 **Administration → Budgets** lists the patient's quotes. Quotes generated
