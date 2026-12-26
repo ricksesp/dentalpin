@@ -4,6 +4,8 @@ Cross-module reporting: billing, budgets, scheduling.
 
 ## Public API
 
+Home slots for overdue invoices and weekly summary use stable, case-sensitive ids and title `labelKey` values in `frontend/plugins/slots.client.ts`. See [Home layout](../../../../docs/technical/home-layout.md).
+
 Routes mounted at `/api/v1/reports/`.
 
 ## Dependencies

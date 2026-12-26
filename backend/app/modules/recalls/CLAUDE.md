@@ -10,6 +10,8 @@ Issue #62. Spec: `docs/features/recalls.md`.
 
 ## Public API
 
+Home slots for recall counters use stable, case-sensitive ids and title `labelKey` values in `frontend/plugins/slots.client.ts`. See [Home layout](../../../../docs/technical/home-layout.md).
+
 Routes mounted at `/api/v1/recalls/`.
 
 | Method | Path                              | Permission        |

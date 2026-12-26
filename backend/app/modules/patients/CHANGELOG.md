@@ -1,6 +1,8 @@
 # Changelog — patients module
 
 ## Unreleased
+
+- Provide localized Home card labels for recent patients in the clinic layout editor.
 - feat: the **Edit demographics** modal edits the patient's home address (street, city, postal code, province, country). The field was stored, imported and shown on the Contact card, but could not be changed after creation.
 - feat(#1688): set browser tab titles for `/patients` (`Patients · DentalPin`) and `/patients/[id]` (privacy-safe first name + first surname initial, e.g. `María G. · DentalPin`, falling back to `Patients · DentalPin` while loading or on error).
 - refactor: `secondary_phone_match` is public; telephony uses it for the caller match.

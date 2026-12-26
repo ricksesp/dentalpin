@@ -13,6 +13,8 @@ Home queries seven local dates through useScheduleAvailability and falls back to
 
 ## Public API
 
+Home slots for appointment tiles, timeline and upcoming visits use stable, case-sensitive ids and title `labelKey` values in `frontend/plugins/slots.client.ts`. See [Home layout](../../../../docs/technical/home-layout.md).
+
 Routes mounted at `/api/v1/agenda/`. See `router.py` for the full
 surface (appointments CRUD, transitions, cabinet assignments, kanban).
 

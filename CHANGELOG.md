@@ -11,6 +11,10 @@ frontend as a Nuxt layer under its own Python package.
 
 ## [Unreleased]
 
+### Added
+
+- Administrators can show, hide and reorder Home cards for their clinic and restore the original layout.
+
 ### Changed
 
 - **Building from source:** the frontend production build peaks at about 5.3 GB of memory instead of 6.8 GB (#322).

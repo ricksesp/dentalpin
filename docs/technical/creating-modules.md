@@ -690,12 +690,18 @@ stay flat above the sections.
 | `patient.detail.tabs` | `{ patient }` |
 | `patient.detail.sidebar` | `{ patient }` |
 | `appointment.detail.actions` | `{ appointment }` |
+| `dashboard.hero` | `{}` |
+| `dashboard.timeline` | `{}` |
+| `dashboard.attention` | `{}` |
+| `dashboard.activity` | `{}` |
 | `dashboard.widgets` | `{}` |
 | `settings.sections` | `{}` |
 | `budget.new.form` | `{ patient }` |
 | `budget.detail.sidebar` | `{ budget }` |
 | `budget.list.filter` | `{ ... }` (see `budgets/index.vue`) |
 | `budget.list.row.payments` | `{ budget }` |
+
+For each Home slot, set `labelKey` to the card title's i18n key (e.g. `dashboard.recent.title`). The [Home editor](home-layout.md) falls back to the stable, case-sensitive entry id. Keep ids unique across all five blocks. Permissions and conditions are evaluated before layout preferences.
 
 Consume:
 

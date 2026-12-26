@@ -74,3 +74,9 @@ To reset another staff member’s factor, use the shield action under
 new factor.
 
 When editing a user, only changed fields are saved. If a value is rejected, the error shows the server’s validation message.
+
+## Customize Home
+
+If you can edit clinic settings, select **Customize** next to the greeting. Use the switches to show or hide cards and the arrows to change their order within each group. **Save** applies the changes to the whole clinic. **Cancel** discards your edits.
+
+Each person still sees only the cards their permissions allow. The Getting started card stays first while active. To bring back the original cards and order, select **Restore original layout** and confirm.

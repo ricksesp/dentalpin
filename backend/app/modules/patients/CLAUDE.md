@@ -10,6 +10,8 @@ Both demographics selects fill the form grid column, including when national_id_
 
 ## Public API
 
+Home slots for recent patients use stable, case-sensitive ids and title `labelKey` values in `frontend/plugins/slots.client.ts`. See [Home layout](../../../../docs/technical/home-layout.md).
+
 Routes mounted at `/api/v1/patients/`.
 
 - `GET    /patients`        — list (paginated); `patients.read`

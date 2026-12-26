@@ -74,3 +74,9 @@ icono del escudo en **Ajustes → Personas → Usuarios**. El icono aparece cuan
 a iniciar sesión y configurará un segundo factor nuevo.
 
 Al editar un usuario, solo se guardan los campos modificados. Si se rechaza algún valor, el error muestra el detalle de validación del servidor.
+
+## Personalizar Inicio
+
+Si puedes editar los ajustes de la clínica, pulsa **Personalizar** junto al saludo. Usa los interruptores para mostrar u ocultar tarjetas y las flechas para cambiar su orden dentro de cada bloque. **Guardar** aplica los cambios a toda la clínica. **Cancelar** descarta la edición.
+
+Cada persona seguirá viendo solo las tarjetas para las que tenga permiso. La tarjeta de primeros pasos se mantiene arriba mientras esté activa. Para recuperar las tarjetas y el orden inicial, pulsa **Volver al diseño original** y confirma.
