@@ -2199,6 +2199,8 @@ export interface TreatmentBrief {
   catalog_item?: TreatmentCatalogItemBrief | null
   price_snapshot?: string | null
   notes?: string | null
+  /** Set when the treatment was deleted from the odontogram. */
+  deleted_at?: string | null
   teeth: Array<{
     tooth_number: number
     role?: 'pillar' | 'pontic' | null
