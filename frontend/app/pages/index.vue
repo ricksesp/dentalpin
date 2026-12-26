@@ -1,13 +1,30 @@
 <script setup lang="ts">
-const { resolve } = useModuleSlots()
-const { apply } = useDashboardLayout()
-const cards = (name: string) => apply(resolve(name, {}))
+import { PERMISSIONS } from '~/config/permissions'
+import { dashboardCards, onboardingId } from '~/utils/dashboardLayout'
 
-const heroEntries = computed(() => cards('dashboard.hero'))
-const timelineEntries = computed(() => cards('dashboard.timeline'))
-const attentionEntries = computed(() => cards('dashboard.attention'))
-const activityEntries = computed(() => cards('dashboard.activity'))
-const widgetEntries = computed(() => cards('dashboard.widgets'))
+const { resolve } = useModuleSlots()
+const { layout, save, reset } = useDashboardLayout()
+const { can } = usePermissions()
+const { currentClinic } = useClinicState()
+const editing = ref(false)
+watch([() => currentClinic.value?.id, () => can(PERMISSIONS.admin.clinicWrite)], () => {
+  editing.value = false
+})
+
+const heroEntries = computed(() => resolve('dashboard.hero', {}))
+const timelineEntries = computed(() => resolve('dashboard.timeline', {}))
+const attentionEntries = computed(() => resolve('dashboard.attention', {}))
+const activityEntries = computed(() => resolve('dashboard.activity', {}))
+const widgetEntries = computed(() => resolve('dashboard.widgets', {}))
+
+const pinned = computed(() => heroEntries.value.find(entry => entry.id === onboardingId))
+const available = computed(() => dashboardCards({
+  hero: heroEntries.value,
+  timeline: timelineEntries.value,
+  attention: attentionEntries.value,
+  activity: activityEntries.value,
+  widgets: widgetEntries.value
+}))
 
 const hasAnyContent = computed(() =>
   heroEntries.value.length
@@ -23,7 +40,10 @@ useHead({ title: () => t('nav.dashboard') })
 
 <template>
   <div class="space-y-8">
-    <HomeGreeting />
+    <HomeGreeting
+      :editing="editing"
+      @customize="editing = can(PERMISSIONS.admin.clinicWrite)"
+    />
 
     <!--
       Everything below the greeting comes from module slots, which are
@@ -33,24 +53,34 @@ useHead({ title: () => t('nav.dashboard') })
       hydration mismatches on every dashboard load, so the whole
       slot-driven region is client-only.
     -->
-    <ClientOnly>
+    <ClientOnly v-if="editing || layout">
+      <component
+        :is="pinned.component"
+        v-if="pinned"
+        :ctx="{}"
+      />
+      <DashboardLayoutEditor
+        v-model:editing="editing"
+        :cards="available"
+        :saved="layout"
+        :save="save"
+        :reset="reset"
+      />
+    </ClientOnly>
+    <ClientOnly v-else>
       <section
         v-if="heroEntries.length > 0"
-        class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 empty:hidden"
+        class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"
       >
-        <component
-          :is="entry.component"
-          v-for="entry in heroEntries"
-          :key="entry.id"
+        <ModuleSlot
+          name="dashboard.hero"
           :ctx="{}"
         />
       </section>
 
       <section v-if="timelineEntries.length > 0">
-        <component
-          :is="entry.component"
-          v-for="entry in timelineEntries"
-          :key="entry.id"
+        <ModuleSlot
+          name="dashboard.timeline"
           :ctx="{}"
         />
       </section>
@@ -63,10 +93,8 @@ useHead({ title: () => t('nav.dashboard') })
           v-if="attentionEntries.length > 0"
           class="space-y-6"
         >
-          <component
-            :is="entry.component"
-            v-for="entry in attentionEntries"
-            :key="entry.id"
+          <ModuleSlot
+            name="dashboard.attention"
             :ctx="{}"
           />
         </div>
@@ -75,20 +103,16 @@ useHead({ title: () => t('nav.dashboard') })
           class="space-y-6"
           :class="{ 'lg:col-span-2': attentionEntries.length === 0 }"
         >
-          <component
-            :is="entry.component"
-            v-for="entry in activityEntries"
-            :key="entry.id"
+          <ModuleSlot
+            name="dashboard.activity"
             :ctx="{}"
           />
         </div>
       </section>
 
       <section v-if="widgetEntries.length > 0">
-        <component
-          :is="entry.component"
-          v-for="entry in widgetEntries"
-          :key="entry.id"
+        <ModuleSlot
+          name="dashboard.widgets"
           :ctx="{}"
         />
       </section>

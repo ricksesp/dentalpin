@@ -2,6 +2,9 @@
 import { PERMISSIONS } from '~/config/permissions'
 import { intlLocale } from '~/utils/intlLocale'
 
+defineProps<{ editing: boolean }>()
+defineEmits<{ customize: [] }>()
+const { currentClinic } = useClinicState()
 const { t, locale } = useI18n()
 const { user } = useAuth()
 const { can } = usePermissions()
@@ -57,7 +60,17 @@ const canWritePatients = computed(() => can(PERMISSIONS.patients.write))
   >
     <template #actions>
       <ClientOnly v-if="can(PERMISSIONS.admin.clinicWrite)">
-        <DashboardLayoutEditor />
+        <UButton
+          v-if="!editing"
+          color="neutral"
+          variant="outline"
+          icon="i-lucide-sliders-horizontal"
+          :aria-label="t('dashboard.layout.customize')"
+          :disabled="!currentClinic"
+          @click="$emit('customize')"
+        >
+          <span class="hidden lg:inline">{{ t('dashboard.layout.customize') }}</span>
+        </UButton>
       </ClientOnly>
       <UButton
         v-if="canWritePatients"

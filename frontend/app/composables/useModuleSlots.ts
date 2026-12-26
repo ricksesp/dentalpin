@@ -22,6 +22,8 @@ import type { Component } from 'vue'
 import type { PermissionValue } from '~/config/permissions'
 import type { SettingsCategoryId } from './useSettingsRegistry'
 
+export type DashboardWidth = 4 | 6 | 8 | 12
+
 export interface SlotEntry<Ctx = unknown> {
   /**
    * Stable identifier for the entry. Required so HMR, re-registration
@@ -45,6 +47,11 @@ export interface SlotEntry<Ctx = unknown> {
    * ``ctx`` prop. Return false to hide the entry for this context.
    */
   condition?: (ctx: Ctx) => boolean
+  /** Home card widths in twelfths. Defaults depend on the block. */
+  defaultWidth?: DashboardWidth
+  minWidth?: DashboardWidth
+  /** i18n key for the Home editor or settings navigation and search. */
+  labelKey?: string
   // ---- settings.sections extensions ---------------------------------
   // Optional fields used by the ``settings.sections`` slot to place the
   // entry inside the categorised settings IA. All other slots ignore
@@ -53,8 +60,6 @@ export interface SlotEntry<Ctx = unknown> {
   category?: SettingsCategoryId
   /** Synonyms surfaced by Cmd-K search (lowercase substrings). */
   searchKeywords?: string[]
-  /** i18n key for the label shown in nav + search. */
-  labelKey?: string
   /** i18n key for one-line description. */
   descriptionKey?: string
   /** Renders an amber dot when truthy at resolve time. */
