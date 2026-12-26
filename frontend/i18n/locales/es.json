@@ -1024,6 +1024,8 @@
       "removeItemConfirm": "¿Quitar {name} de este plan? Esta acción no se puede deshacer.",
       "instalments": {
         "fieldLabel": "Nº de cuotas",
+        "unitPriceLabel": "Precio por cuota",
+        "unitPriceInvalid": "El precio debe ser un importe mayor que 0 (p. ej. 80 o 80,50)",
         "placeholder": "Opcional (2-120)",
         "sessionLabel": "Cuota {n}/{total}",
         "changeAction": "Cambiar nº de cuotas",

@@ -152,6 +152,9 @@ const surfacePopupRef = ref<{ confirm: () => void, cancel: () => void } | null>(
 const multiToothPopupRef = ref<{ confirm: () => void, cancel: () => void } | null>(null)
 // Optional recurring instalments count selected in the TreatmentBar (#1698).
 const selectedInstallments = ref<number | null>(null)
+// Agreed price of each instalment (null = catalog price).
+const selectedInstallmentPrice = ref<string | null>(null)
+const installmentPriceInvalid = ref(false)
 
 // Multi-tooth selection (bridges, splints, multiple veneers/crowns)
 const multiToothSelection = ref<{ teeth: number[], anchor: number | null }>({ teeth: [], anchor: null })
@@ -580,6 +583,13 @@ function requestMultiToothConfirm() {
 
 type TeethRoles = Array<{ tooth_number: number, role: 'pillar' | 'pontic' }> | null
 
+/** A typed instalment price that is not an amount must not silently fall back to the catalog price. */
+function blockedByInstallmentPrice(): boolean {
+  if (!isPlanningMode.value || !props.planId || !installmentPriceInvalid.value) return false
+  toast.add({ title: t('clinical.plans.instalments.unitPriceInvalid'), color: 'warning' })
+  return true
+}
+
 function multiToothPayload(teethRoles: TeethRoles): TreatmentCreate | null {
   const cfg = multiToothConfig.value
   if (!cfg) return null
@@ -612,6 +622,7 @@ async function confirmMultiToothSelection(teethRoles: TeethRoles = null) {
   }
   const payload = multiToothPayload(teethRoles)
   if (!payload) return
+  if (blockedByInstallmentPrice()) return
   if (isRecordingPerformed.value) {
     await recordConfirmedTreatment(payload)
     return
@@ -628,7 +639,8 @@ async function confirmMultiToothSelection(teethRoles: TeethRoles = null) {
       ? {
           treatment_id: created.id,
           installments: count,
-          installment_labels: buildInstallmentLabels(count, t)
+          installment_labels: buildInstallmentLabels(count, t),
+          ...(selectedInstallmentPrice.value ? { installment_unit_price: selectedInstallmentPrice.value } : {})
         }
       : { treatment_id: created.id }
     await treatmentPlansApi.addItem(props.planId, itemPayload)
@@ -684,6 +696,7 @@ async function applyTreatment(toothNumber: number, surfaces?: Surface[]) {
   }
   const payload = toothPayload(toothNumber, surfaces)
   if (!payload) return
+  if (blockedByInstallmentPrice()) return
   if (isRecordingPerformed.value) {
     performedDraft.value = payload
     return
@@ -697,7 +710,8 @@ async function applyTreatment(toothNumber: number, surfaces?: Surface[]) {
       ? {
           treatment_id: treatment.id,
           installments: count,
-          installment_labels: buildInstallmentLabels(count, t)
+          installment_labels: buildInstallmentLabels(count, t),
+          ...(selectedInstallmentPrice.value ? { installment_unit_price: selectedInstallmentPrice.value } : {})
         }
       : { treatment_id: treatment.id }
     await treatmentPlansApi.addItem(props.planId, itemPayload)
@@ -1168,6 +1182,8 @@ defineExpose({
         v-model:selected-catalog-item-id="selectedCatalogItemId"
         v-model:record-performed="recordPerformed"
         v-model:installments="selectedInstallments"
+        v-model:installment-price="selectedInstallmentPrice"
+        v-model:installment-price-invalid="installmentPriceInvalid"
         :selected-status="selectedTreatmentStatus"
         :selected-plan-id="planId"
         :plan-context-title="planTitle"

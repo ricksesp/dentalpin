@@ -7,6 +7,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.auth.dependencies import ClinicContext, get_clinic_context, require_permission
+from app.core.auth.rbac import has_permission_for
 from app.core.schemas import ApiResponse, PaginatedApiResponse
 from app.core.utils.dates import clinic_today
 from app.database import get_db
@@ -481,6 +482,12 @@ async def add_plan_item(
     db: Annotated[AsyncSession, Depends(get_db)],
 ) -> ApiResponse[PlannedTreatmentItemResponse]:
     """Add a treatment item to the plan."""
+    if data.installment_unit_price is not None and not await has_permission_for(
+        db, ctx.clinic_id, ctx.role, "odontogram.treatments.price_override"
+    ):
+        raise HTTPException(
+            status_code=403, detail="Permission denied: odontogram.treatments.price_override"
+        )
     try:
         item = await TreatmentPlanService.add_item(db, ctx.clinic_id, plan_id, data.model_dump())
         return ApiResponse(data=PlannedTreatmentItemResponse.model_validate(item))

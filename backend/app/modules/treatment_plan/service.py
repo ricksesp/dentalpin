@@ -915,6 +915,13 @@ class TreatmentPlanService:
                 raise ValueError("installment_labels must hold exactly one label per installment")
         elif installment_labels is not None:
             raise ValueError("installment_labels requires installments")
+        unit_price_override = data.get("installment_unit_price")
+        if unit_price_override is not None:
+            if installments is None:
+                raise ValueError("installment_unit_price requires installments")
+            unit_price_override = Decimal(str(unit_price_override))
+            if unit_price_override <= 0:
+                raise ValueError("installment_unit_price must be greater than zero")
         if installments is not None:
             await _ensure_recurring_catalog_item(db, treatment.catalog_item_id)
 
@@ -951,11 +958,12 @@ class TreatmentPlanService:
         )
         treatment_loaded = treatment_full.scalar_one()
         if installments is not None:
-            unit_price = (
-                Decimal(str(treatment_loaded.price_snapshot))
-                if treatment_loaded.price_snapshot is not None
-                else Decimal("0.00")
-            )
+            if unit_price_override is not None:
+                unit_price = unit_price_override.quantize(Decimal("0.01"))
+            elif treatment_loaded.price_snapshot is not None:
+                unit_price = Decimal(str(treatment_loaded.price_snapshot))
+            else:
+                unit_price = Decimal("0.00")
             treatment_loaded.price_snapshot = (unit_price * installments).quantize(Decimal("0.01"))
             session_rows = build_installment_sessions(
                 installments, unit_price, installment_labels=installment_labels

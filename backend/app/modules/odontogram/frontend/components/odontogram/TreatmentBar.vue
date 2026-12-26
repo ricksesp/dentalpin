@@ -20,7 +20,9 @@ import {
   MAX_INSTALLMENTS,
   MIN_ADD_INSTALLMENTS,
   buildInstallmentLabels,
-  parseAddInstallments
+  installmentUnitPriceOverride,
+  parseAddInstallments,
+  parseInstallmentUnitPrice
 } from '~~/app/utils/planInstallments'
 
 export type TreatmentBarMode = 'diagnosis' | 'planning' | 'full'
@@ -53,6 +55,10 @@ const props = withDefaults(defineProps<{
 })
 
 const installmentsModel = defineModel<number | null>('installments', { default: null })
+// Agreed price of each instalment (only when it differs from the catalog price).
+const installmentPriceModel = defineModel<string | null>('installmentPrice', { default: null })
+// True while the typed instalment price is not a valid amount: the chart must not add the line.
+const installmentPriceInvalidModel = defineModel<boolean>('installmentPriceInvalid', { default: false })
 
 const emit = defineEmits<{
   'update:selectedTreatment': [treatment: string | null]
@@ -70,6 +76,7 @@ const emit = defineEmits<{
 
 const { t, locale } = useI18n()
 const { can } = usePermissions()
+const { symbol } = useCurrency()
 
 // "Registrar como realizado": only for staff who may write treatments, and not
 // in planning mode (a plan context records planned work by definition).
@@ -436,6 +443,53 @@ const installmentsRaw = ref<string>('')
 const pickerInstallmentsRaw = ref<string>('')
 const autoPrefilledInstallments = ref(false)
 
+// Price of each instalment: shown only to who may change prices (#1621 permission).
+const canEditInstallmentPrice = computed(() => can(PERMISSIONS.odontogram.treatmentsPriceOverride))
+const bannerPriceRaw = ref<string>('')
+const pickerPriceRaw = ref<string>('')
+
+function catalogPriceText(item: OdontogramTreatment | null | undefined): string {
+  if (item?.default_price === null || item?.default_price === undefined) return ''
+  const n = Number(item.default_price)
+  return Number.isFinite(n) ? n.toFixed(2) : ''
+}
+
+const bannerCatalogItem = computed(() =>
+  props.selectedCatalogItemId
+    ? treatmentCatalog.treatments.value.find(c => c.id === props.selectedCatalogItemId) ?? null
+    : null
+)
+const bannerPriceValidation = computed(() => parseInstallmentUnitPrice(bannerPriceRaw.value))
+const pickerPriceValidation = computed(() => parseInstallmentUnitPrice(pickerPriceRaw.value))
+const bannerPriceError = computed(() =>
+  canEditInstallmentPrice.value && !bannerPriceValidation.value.valid ? t('clinical.plans.instalments.unitPriceInvalid') : null
+)
+const pickerPriceError = computed(() =>
+  canEditInstallmentPrice.value && !pickerPriceValidation.value.valid ? t('clinical.plans.instalments.unitPriceInvalid') : null
+)
+
+watch([showBannerInstallmentsField, bannerCatalogItem], ([visible, item]) => {
+  bannerPriceRaw.value = visible ? catalogPriceText(item) : ''
+}, { immediate: true })
+
+watch(
+  [bannerPriceRaw, bannerCatalogItem, showBannerInstallmentsField, canEditInstallmentPrice],
+  ([raw, item, visible, allowed]) => {
+    installmentPriceModel.value = visible
+      ? installmentUnitPriceOverride(raw, item?.default_price, allowed)
+      : null
+  },
+  { immediate: true }
+)
+
+watch(
+  [bannerPriceValidation, showBannerInstallmentsField, canEditInstallmentPrice],
+  ([v, visible, allowed]) => {
+    installmentPriceInvalidModel.value = Boolean(visible && allowed && !v.valid)
+  },
+  { immediate: true }
+)
+
 const installmentsValidation = computed(() => parseAddInstallments(installmentsRaw.value))
 const installmentsError = computed(() => {
   if (installmentsValidation.value.valid || !installmentsValidation.value.errorKey) return null
@@ -484,7 +538,14 @@ function onInstallmentsInput() {
 function pickerUnitPrice(item: OdontogramTreatment | null): number {
   if (!item?.default_price) return 0
   const n = Number(item.default_price)
-  return Number.isFinite(n) ? n : 0
+  const base = Number.isFinite(n) ? n : 0
+  // The price typed for each instalment wins over the catalog one.
+  const typed = canEditInstallmentPrice.value ? pickerPriceValidation.value.value : null
+  return typed !== null ? Number(typed) : base
+}
+
+function pickerPriceOverride(item: OdontogramTreatment | null): string | null {
+  return installmentUnitPriceOverride(pickerPriceRaw.value, item?.default_price, canEditInstallmentPrice.value)
 }
 
 function pickerPreviewTotal(item: OdontogramTreatment | null): number | null {
@@ -516,7 +577,8 @@ async function applyGlobalTreatment(
   catalogItemId: string,
   scope: 'global_mouth' | 'global_arch',
   arch?: Arch,
-  installmentsCount?: number | null
+  installmentsCount?: number | null,
+  installmentUnitPrice?: string | null
 ) {
   if (!props.patientId) {
     console.error('TreatmentBar: patientId is required to apply a global treatment')
@@ -546,7 +608,8 @@ async function applyGlobalTreatment(
         ? {
             treatment_id: created.id,
             installments: installmentsCount,
-            installment_labels: buildInstallmentLabels(installmentsCount, t)
+            installment_labels: buildInstallmentLabels(installmentsCount, t),
+            ...(installmentUnitPrice ? { installment_unit_price: installmentUnitPrice } : {})
           }
         : { treatment_id: created.id }
       await treatmentPlansApi.addItem(props.selectedPlanId, payload)
@@ -569,10 +632,11 @@ async function selectGlobalArch(arch: Arch) {
   const item = archPickerItem.value
   if (!item) return
   const withInstallments = showArchInstallmentsField.value
-  if (withInstallments && !pickerInstallmentsValidation.value.valid) return
+  if (withInstallments && (!pickerInstallmentsValidation.value.valid || !pickerPriceValidation.value.valid)) return
   const count = withInstallments ? pickerInstallmentsValidation.value.value : null
+  const unitPrice = count !== null ? pickerPriceOverride(item) : null
   archPickerItem.value = null
-  await applyGlobalTreatment(item.id, 'global_arch', arch, count)
+  await applyGlobalTreatment(item.id, 'global_arch', arch, count, unitPrice)
 }
 
 const showArchInstallmentsField = computed(() =>
@@ -582,19 +646,22 @@ const showArchInstallmentsField = computed(() =>
 function cancelArchPicker() {
   archPickerItem.value = null
   pickerInstallmentsRaw.value = ''
+  pickerPriceRaw.value = ''
 }
 
 async function confirmRecurringPicker() {
   const item = recurringPickerItem.value
-  if (!item || !pickerInstallmentsValidation.value.valid) return
+  if (!item || !pickerInstallmentsValidation.value.valid || !pickerPriceValidation.value.valid) return
   const count = pickerInstallmentsValidation.value.value
+  const unitPrice = count !== null ? pickerPriceOverride(item) : null
   recurringPickerItem.value = null
-  await applyGlobalTreatment(item.id, 'global_mouth', undefined, count)
+  await applyGlobalTreatment(item.id, 'global_mouth', undefined, count, unitPrice)
 }
 
 function cancelRecurringPicker() {
   recurringPickerItem.value = null
   pickerInstallmentsRaw.value = ''
+  pickerPriceRaw.value = ''
 }
 
 function selectTreatment(item: TreatmentBarItem) {
@@ -605,6 +672,7 @@ function selectTreatment(item: TreatmentBarItem) {
     // carries the single instalments field (prefilled to 12).
     const recurring = showInstallmentsField.value && Boolean(global.catalog.is_recurring)
     pickerInstallmentsRaw.value = recurring ? String(DEFAULT_RECURRING_INSTALLMENTS) : ''
+    pickerPriceRaw.value = recurring ? catalogPriceText(global.catalog) : ''
     if (global.scope === 'global_mouth') {
       if (recurring) {
         archPickerItem.value = null
@@ -844,6 +912,30 @@ const planMenuItems = computed(() => [
         >
           {{ installmentsError }}
         </span>
+        <template v-if="canEditInstallmentPrice">
+          <label
+            for="plan-installment-price-input"
+            class="plan-installments-label"
+          >
+            {{ t('clinical.plans.instalments.unitPriceLabel') }}:
+          </label>
+          <input
+            id="plan-installment-price-input"
+            v-model="bannerPriceRaw"
+            type="text"
+            inputmode="decimal"
+            class="plan-installments-input"
+            :class="{ 'plan-installments-input-error': !!bannerPriceError }"
+            data-testid="plan-installment-price-input"
+          >
+          <span
+            v-if="bannerPriceError"
+            class="plan-installments-error"
+            data-testid="plan-installment-price-error"
+          >
+            {{ bannerPriceError }}
+          </span>
+        </template>
       </div>
     </div>
 
@@ -1050,10 +1142,32 @@ const planMenuItems = computed(() => [
           >
             {{ pickerInstallmentsError }}
           </span>
+          <label
+            v-if="canEditInstallmentPrice"
+            class="plan-installments-label"
+          >
+            {{ t('clinical.plans.instalments.unitPriceLabel') }}:
+            <input
+              v-model="pickerPriceRaw"
+              type="text"
+              inputmode="decimal"
+              class="plan-installments-input ms-1"
+              :class="{ 'plan-installments-input-error': !!pickerPriceError }"
+              data-testid="recurring-unit-price-input"
+            >
+            <span class="ms-1">{{ symbol }}</span>
+          </label>
+          <span
+            v-if="pickerPriceError"
+            class="plan-installments-error"
+            data-testid="recurring-unit-price-error"
+          >
+            {{ pickerPriceError }}
+          </span>
           <button
             type="button"
             class="arch-btn"
-            :disabled="applyingGlobal || !pickerInstallmentsValidation.valid"
+            :disabled="applyingGlobal || !pickerInstallmentsValidation.valid || !pickerPriceValidation.valid"
             data-testid="recurring-picker-confirm"
             @click="confirmRecurringPicker"
           >
@@ -1122,10 +1236,31 @@ const planMenuItems = computed(() => [
           >
             {{ pickerInstallmentsError }}
           </span>
+          <label
+            v-if="showArchInstallmentsField && canEditInstallmentPrice"
+            class="plan-installments-label"
+          >
+            {{ t('clinical.plans.instalments.unitPriceLabel') }}:
+            <input
+              v-model="pickerPriceRaw"
+              type="text"
+              inputmode="decimal"
+              class="plan-installments-input ms-1"
+              :class="{ 'plan-installments-input-error': !!pickerPriceError }"
+              data-testid="arch-unit-price-input"
+            >
+            <span class="ms-1">{{ symbol }}</span>
+          </label>
+          <span
+            v-if="showArchInstallmentsField && pickerPriceError"
+            class="plan-installments-error"
+          >
+            {{ pickerPriceError }}
+          </span>
           <button
             type="button"
             class="arch-btn"
-            :disabled="applyingGlobal || (showArchInstallmentsField && !pickerInstallmentsValidation.valid)"
+            :disabled="applyingGlobal || (showArchInstallmentsField && (!pickerInstallmentsValidation.valid || !pickerPriceValidation.valid))"
             @click="selectGlobalArch('upper')"
           >
             <UIcon
@@ -1137,7 +1272,7 @@ const planMenuItems = computed(() => [
           <button
             type="button"
             class="arch-btn"
-            :disabled="applyingGlobal || (showArchInstallmentsField && !pickerInstallmentsValidation.valid)"
+            :disabled="applyingGlobal || (showArchInstallmentsField && (!pickerInstallmentsValidation.valid || !pickerPriceValidation.valid))"
             @click="selectGlobalArch('lower')"
           >
             <UIcon
