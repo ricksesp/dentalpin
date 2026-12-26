@@ -25,6 +25,8 @@
       "error": "அறிவிப்புகளை இயக்க முடியவில்லை. மீண்டும் முயலவும்."
     },
     "templateEditor": {
+      "bookingConfirmation": "Online request: confirm by email",
+      "bookingRejection": "Online request: declined",
       "bookingStaffAlert": "Confirmed online request (staff)",
       "bookingReceived": "Online request received",
       "title": "வார்ப்புருக்கள்",
@@ -118,7 +120,11 @@
         "balance_due": "நிலுவைத் தொகை",
         "billing_name": "பில்லிங் பெயர்",
         "reason": "மறு பரிசோதனைக்கான காரணம்",
-        "due_month": "மறு பரிசோதனை மாதம்"
+        "due_month": "மறு பரிசோதனை மாதம்",
+        "confirm_url": "Confirmation link",
+        "expires_minutes": "Minutes to confirm",
+        "expires_hours": "Hours to confirm",
+        "rejection_message": "Message from the clinic"
       }
     },
     "messages": {

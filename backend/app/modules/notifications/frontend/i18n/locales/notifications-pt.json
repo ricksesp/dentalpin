@@ -25,6 +25,8 @@
       "error": "Não foi possível ativar as notificações. Tente novamente."
     },
     "templateEditor": {
+      "bookingConfirmation": "Online request: confirm by email",
+      "bookingRejection": "Online request: declined",
       "bookingStaffAlert": "Confirmed online request (staff)",
       "bookingReceived": "Online request received",
       "title": "Modelos",
@@ -118,7 +120,11 @@
         "balance_due": "Valor em dívida",
         "billing_name": "Nome de faturação",
         "reason": "Motivo da revisão",
-        "due_month": "Mês da revisão"
+        "due_month": "Mês da revisão",
+        "confirm_url": "Confirmation link",
+        "expires_minutes": "Minutes to confirm",
+        "expires_hours": "Hours to confirm",
+        "rejection_message": "Message from the clinic"
       }
     },
     "messages": {
