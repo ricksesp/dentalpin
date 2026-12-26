@@ -120,17 +120,20 @@ describe('MarkPerformedFollowupPrompt', () => {
       '../../module_layers/treatment_plan/frontend/components/clinical/MarkPerformedFollowupPrompt.vue'
     )
     setPending.mockResolvedValue([plannedItem('i1', instalments(2), '1440.00')])
-    get.mockImplementation(async (url: string) => url.includes('/treatment-plans/')
-      ? { data: { id: 'p1', items: pending.items } }
-      : ({
-          data: {
-            professional_id: null,
-            treatments: [{
-              id: 'at1', planned_item_id: 'i1', plan_id: 'p1', planned_item_status: 'pending',
-              completed_in_appointment: false, internal_code: 'MENS', names: { es: 'Mensualidad Invisalign' }
-            }]
-          }
-        }))
+    get.mockImplementation(async (url: string) => {
+      if (url.includes('/treatment-plans/')) return { data: { id: 'p1', items: pending.items } }
+      // The professionals picker loads its own list.
+      if (!url.includes('/appointments/')) return { data: [] }
+      return {
+        data: {
+          professional_id: null,
+          treatments: [{
+            id: 'at1', planned_item_id: 'i1', plan_id: 'p1', planned_item_status: 'pending',
+            completed_in_appointment: false, internal_code: 'MENS', names: { es: 'Mensualidad Invisalign' }
+          }]
+        }
+      }
+    })
     const wrapper = await mountSuspended(Prompt, { props: { appointment: { id: 'a1' } } })
     await vi.waitFor(() => expect(wrapper.text()).toMatch(/3 of 12/))
     expect(wrapper.text()).toMatch(/120\.00/)
