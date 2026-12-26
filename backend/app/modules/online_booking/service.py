@@ -1049,6 +1049,118 @@ class BookingService:
         return [(patient, "name") for patient in patients]
 
     @staticmethod
+    async def staff_slots(
+        db: AsyncSession,
+        clinic_id: UUID,
+        request_id: UUID,
+        *,
+        professional_id: UUID,
+        cabinet_id: UUID | None,
+        duration_minutes: int,
+        from_day: date,
+        days: int,
+    ) -> list[datetime]:
+        """Free start times reception can offer for this request, for the calendar.
+
+        Opening hours and absences of the chosen professional, minus their
+        appointments, the appointments in the chosen cabinet and the other live
+        holds, with this request's buffers. The public booking window, notice and
+        quotas do not apply: reception decides here.
+        """
+        row = await db.scalar(
+            select(BookingRequest).where(
+                BookingRequest.id == request_id, BookingRequest.clinic_id == clinic_id
+            )
+        )
+        if row is None:
+            raise BookingNotFoundError("Request not found")
+        if not await bookable_professional(db, clinic_id, professional_id):
+            raise BookingValidationError("Invalid professional")
+        if cabinet_id:
+            cabinet = await CabinetService.get_cabinet(db, clinic_id, cabinet_id)
+            if not cabinet or not cabinet.is_active:
+                raise BookingValidationError("Invalid cabinet")
+        now = datetime.now(UTC)
+        _, ranges = await AvailabilityService.resolve(
+            db,
+            clinic_id,
+            from_day,
+            from_day + timedelta(days=days - 1),
+            professional_id=professional_id,
+        )
+        windows = [window for window in ranges if window.state == "open"]
+        if not windows:
+            return []
+        config = await db.get(BookingSettings, clinic_id)
+        step = timedelta(minutes=(config.slot_minutes if config else None) or 15)
+        duration = timedelta(minutes=duration_minutes)
+        before = timedelta(minutes=row.buffer_before)
+        after = timedelta(minutes=row.buffer_after)
+        start = min(window.start for window in windows)
+        end = max(window.end for window in windows)
+        reach = timedelta(hours=8)
+        resources = [Appointment.professional_id == professional_id]
+        if cabinet_id is not None:
+            resources.append(Appointment.cabinet_id == cabinet_id)
+        appointments = (
+            await db.execute(
+                select(
+                    Appointment.start_time,
+                    Appointment.end_time,
+                    func.coalesce(BookingRequest.buffer_before, 0),
+                    func.coalesce(BookingRequest.buffer_after, 0),
+                )
+                .outerjoin(
+                    BookingRequest,
+                    and_(
+                        BookingRequest.appointment_id == Appointment.id,
+                        BookingRequest.status == "accepted",
+                    ),
+                )
+                .where(
+                    Appointment.clinic_id == clinic_id,
+                    Appointment.status.in_(ACTIVE),
+                    or_(*resources),
+                    Appointment.start_time < end + after + reach,
+                    Appointment.end_time > start - before - reach,
+                )
+            )
+        ).all()
+        holds = (
+            await db.execute(
+                select(
+                    BookingRequest.start_time,
+                    BookingRequest.end_time,
+                    BookingRequest.buffer_before,
+                    BookingRequest.buffer_after,
+                ).where(
+                    BookingRequest.clinic_id == clinic_id,
+                    BookingRequest.id != row.id,
+                    BookingRequest.professional_id == professional_id,
+                    live_hold(now),
+                    BookingRequest.start_time < end + after + reach,
+                    BookingRequest.end_time > start - before - reach,
+                )
+            )
+        ).all()
+        busy = [
+            (begin - timedelta(minutes=pre), finish + timedelta(minutes=post))
+            for begin, finish, pre, post in (*appointments, *holds)
+        ]
+        result = []
+        for window in windows:
+            cursor = window.start.astimezone(UTC)
+            stop = window.end.astimezone(UTC)
+            while cursor + duration <= stop:
+                if cursor > now and not any(
+                    begin < cursor + duration + after and finish > cursor - before
+                    for begin, finish in busy
+                ):
+                    result.append(cursor)
+                cursor += step
+        return result
+
+    @staticmethod
     async def accept(db: AsyncSession, ctx, request_id: UUID, data: AcceptInput) -> dict:
         for permission in ("agenda.appointments.write", "patients.write"):
             if not await has_permission_for(db, ctx.clinic_id, ctx.role, permission):

@@ -46,6 +46,7 @@ from .schemas import (
     RejectInput,
     RequestInput,
     SettingsInput,
+    StaffSlots,
     StatusOut,
 )
 from .service import PAGE_SIZE, BookingService, effective_status
@@ -318,6 +319,31 @@ async def patient_suggestions(
             for p, reason in patients
         ]
     )
+
+
+@router.get("/requests/{request_id}/free-slots", response_model=ApiResponse[StaffSlots])
+async def free_slots(
+    request_id: UUID,
+    ctx: CTX,
+    db: DB,
+    _: Annotated[None, Depends(require_permission("online_booking.write"))],
+    professional_id: UUID,
+    from_day: date,
+    duration_minutes: Annotated[int, Query(ge=5, le=480)] = 30,
+    days: Annotated[int, Query(ge=1, le=42)] = 31,
+    cabinet_id: UUID | None = None,
+) -> ApiResponse[StaffSlots]:
+    slots = await BookingService.staff_slots(
+        db,
+        ctx.clinic_id,
+        request_id,
+        professional_id=professional_id,
+        cabinet_id=cabinet_id,
+        duration_minutes=duration_minutes,
+        from_day=from_day,
+        days=days,
+    )
+    return ApiResponse(data=StaffSlots(slots=slots))
 
 
 @router.post("/requests/{request_id}/accept", response_model=ApiResponse[AcceptOut])
