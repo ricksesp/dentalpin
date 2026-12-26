@@ -2257,6 +2257,8 @@ export interface PlannedTreatmentItemCreate {
   assigned_professional_id?: string | null
   installments?: number | null
   installment_labels?: string[]
+  /** Agreed price of each instalment; needs `installments` and the price-override permission. */
+  installment_unit_price?: string | null
 }
 
 export interface UpdateItemInstallmentsRequest {
