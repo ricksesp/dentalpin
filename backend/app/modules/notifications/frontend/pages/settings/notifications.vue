@@ -507,6 +507,14 @@ if (!isAdmin.value) {
             @update:model-value="updateLocalSetting('appointment_calendar', 'enabled', $event)"
           />
 
+          <USwitch
+            :model-value="localSettings.appointment_manage_link_whatsapp?.enabled === true"
+            :label="t('notifications.appointmentManageLinkWhatsapp')"
+            :description="t('notifications.appointmentManageLinkWhatsappHelp')"
+            data-testid="appointment-manage-link-whatsapp-switch"
+            @update:model-value="updateLocalSetting('appointment_manage_link_whatsapp', 'enabled', $event)"
+          />
+
           <!-- SMS daily budget -->
           <UFormField
             :label="t('notifications.channels.smsDailyLimitLabel')"

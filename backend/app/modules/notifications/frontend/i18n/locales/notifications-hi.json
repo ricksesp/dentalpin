@@ -2,6 +2,8 @@
  "notifications": {
   "appointmentCalendar": "ईमेल से कैलेंडर में अपॉइंटमेंट जोड़ें",
   "appointmentCalendarHelp": "पुष्टि और रिमाइंडर में .ics फ़ाइल और Google Calendar लिंक जोड़ें। रद्द करने पर रद्दीकरण फ़ाइल भेजें।",
+  "appointmentManageLinkWhatsapp": "WhatsApp में अपॉइंटमेंट प्रबंधन लिंक शामिल करें",
+  "appointmentManageLinkWhatsappHelp": "मैनुअल WhatsApp के पुष्टिकरण और रिमाइंडर ड्राफ़्ट में कॉल किए बिना अपॉइंटमेंट रद्द करने या बदलने का लिंक शामिल करने की अनुमति देता है। इस WhatsApp तक पहुँच रखने वाले किसी भी व्यक्ति को यह लिंक मिलेगा।",
   "conversation": {
    "awaitingManual": "मैन्युअल रूप से भेजना बाकी है",
    "manuallySent": "स्टाफ़ ने भेजने की पुष्टि दर्ज की",
@@ -124,7 +126,8 @@
     "confirm_url": "Confirmation link",
     "expires_minutes": "Minutes to confirm",
     "expires_hours": "Hours to confirm",
-    "rejection_message": "Message from the clinic"
+    "rejection_message": "Message from the clinic",
+    "appointment_manage_url": "अपॉइंटमेंट प्रबंधन लिंक (रद्द करें या बदलें)"
    }
   },
   "careWithoutConsent": {

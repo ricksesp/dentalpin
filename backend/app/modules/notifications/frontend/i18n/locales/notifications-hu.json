@@ -2,6 +2,8 @@
   "notifications": {
     "appointmentCalendar": "Időpont felvétele a naptárba e-mailből",
     "appointmentCalendarHelp": "A visszaigazolások és emlékeztetők .ics fájlt és Google Naptár-linket, a lemondások törlési fájlt tartalmaznak.",
+    "appointmentManageLinkWhatsapp": "Időpont-kezelési link hozzáadása a WhatsApp-üzenetekhez",
+    "appointmentManageLinkWhatsappHelp": "Lehetővé teszi, hogy a kézi WhatsApp visszaigazoló és emlékeztető piszkozatai tartalmazzanak egy linket, amellyel telefonálás nélkül lemondható vagy módosítható az időpont. A linket bárki megkapja, aki hozzáfér ehhez a WhatsApp-fiókhoz.",
     "conversation": {
       "awaitingManual": "Kézi küldésre vár",
       "manuallySent": "A munkatárs elküldöttnek jelölte",
@@ -124,7 +126,8 @@
         "confirm_url": "Confirmation link",
         "expires_minutes": "Minutes to confirm",
         "expires_hours": "Hours to confirm",
-        "rejection_message": "Message from the clinic"
+        "rejection_message": "Message from the clinic",
+        "appointment_manage_url": "Időpont-kezelési link (lemondás vagy módosítás)"
       }
     },
     "careWithoutConsent": {

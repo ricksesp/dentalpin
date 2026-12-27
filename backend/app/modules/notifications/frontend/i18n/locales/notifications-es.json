@@ -2,6 +2,8 @@
   "notifications": {
     "appointmentCalendar": "Añadir la cita al calendario desde el correo",
     "appointmentCalendarHelp": "Adjunta un archivo .ics y ofrece un enlace a Google Calendar en confirmaciones y recordatorios. Las cancelaciones incluyen el archivo de cancelación.",
+    "appointmentManageLinkWhatsapp": "Incluir enlace para gestionar la cita en WhatsApp",
+    "appointmentManageLinkWhatsappHelp": "Permite que los borradores de confirmación y recordatorio en WhatsApp manual incluyan un enlace para cancelar o cambiar la cita sin llamar. Lo recibirá quien tenga acceso a ese WhatsApp.",
     "conversation": {
       "awaitingManual": "Pendiente de envío manual",
       "manuallySent": "Envío declarado por el personal",
@@ -124,7 +126,8 @@
         "confirm_url": "Enlace de confirmación",
         "expires_minutes": "Minutos para confirmar",
         "expires_hours": "Horas para confirmar",
-        "rejection_message": "Mensaje de la clínica"
+        "rejection_message": "Mensaje de la clínica",
+        "appointment_manage_url": "Enlace para gestionar la cita (cancelar o cambiar)"
       }
     },
     "careWithoutConsent": {

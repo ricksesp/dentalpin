@@ -2,6 +2,8 @@
   "notifications": {
     "appointmentCalendar": "Adicionar consultas ao calendário por email",
     "appointmentCalendarHelp": "Anexar um ficheiro .ics e incluir um link para o Calendário Google nas confirmações e lembretes. Os cancelamentos incluem um ficheiro de cancelamento.",
+    "appointmentManageLinkWhatsapp": "Incluir ligação para gerir a consulta no WhatsApp",
+    "appointmentManageLinkWhatsappHelp": "Permite que os rascunhos de confirmação e lembrete no WhatsApp manual incluam uma ligação para cancelar ou alterar a consulta sem telefonar. Quem tiver acesso a esse WhatsApp recebe a ligação.",
     "conversation": {
       "awaitingManual": "A aguardar envio manual",
       "manuallySent": "Envio declarado pela equipa",
@@ -124,7 +126,8 @@
         "confirm_url": "Confirmation link",
         "expires_minutes": "Minutes to confirm",
         "expires_hours": "Hours to confirm",
-        "rejection_message": "Message from the clinic"
+        "rejection_message": "Message from the clinic",
+        "appointment_manage_url": "Ligação para gerir a consulta (cancelar ou alterar)"
       }
     },
     "careWithoutConsent": {

@@ -2,6 +2,8 @@
   "notifications": {
     "appointmentCalendar": "Aggiungi gli appuntamenti al calendario dalle email",
     "appointmentCalendarHelp": "Allega un file .ics e un link a Google Calendar alle conferme e ai promemoria. Le cancellazioni includono un file di annullamento.",
+    "appointmentManageLinkWhatsapp": "Includi il link per gestire l'appuntamento in WhatsApp",
+    "appointmentManageLinkWhatsappHelp": "Consente alle bozze di conferma e promemoria in WhatsApp manuale di includere un link per annullare o spostare l'appuntamento senza chiamare. Chiunque abbia accesso a quel WhatsApp riceve il link.",
     "conversation": {
       "awaitingManual": "In attesa di invio manuale",
       "manuallySent": "Invio dichiarato dal personale",
@@ -124,7 +126,8 @@
         "confirm_url": "Confirmation link",
         "expires_minutes": "Minutes to confirm",
         "expires_hours": "Hours to confirm",
-        "rejection_message": "Message from the clinic"
+        "rejection_message": "Message from the clinic",
+        "appointment_manage_url": "Link per gestire l'appuntamento (annulla o sposta)"
       }
     },
     "careWithoutConsent": {

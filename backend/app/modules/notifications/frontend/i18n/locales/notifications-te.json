@@ -2,6 +2,8 @@
  "notifications": {
   "appointmentCalendar": "ఇమెయిల్ నుండి క్యాలెండర్‌కు అపాయింట్‌మెంట్ జోడించండి",
   "appointmentCalendarHelp": "నిర్ధారణలు, రిమైండర్‌లలో .ics ఫైల్ మరియు Google Calendar లింక్‌ను జోడించండి. రద్దు సందేశంలో రద్దు ఫైల్ ఉంటుంది.",
+  "appointmentManageLinkWhatsapp": "WhatsApp లో అపాయింట్‌మెంట్ నిర్వహణ లింక్‌ను చేర్చండి",
+  "appointmentManageLinkWhatsappHelp": "మాన్యువల్ WhatsApp నిర్ధారణ మరియు రిమైండర్ డ్రాఫ్ట్‌లలో ఫోన్ చేయకుండానే అపాయింట్‌మెంట్‌ను రద్దు చేయడానికి లేదా మార్చడానికి లింక్‌ను చేర్చడానికి అనుమతిస్తుంది. ఆ WhatsApp యాక్సెస్ ఉన్న ఎవరికైనా ఈ లింక్ అందుతుంది.",
   "conversation": {
    "awaitingManual": "మాన్యువల్‌గా పంపాల్సి ఉంది",
    "manuallySent": "పంపినట్లు సిబ్బంది నమోదు చేశారు",
@@ -124,7 +126,8 @@
     "confirm_url": "Confirmation link",
     "expires_minutes": "Minutes to confirm",
     "expires_hours": "Hours to confirm",
-    "rejection_message": "Message from the clinic"
+    "rejection_message": "Message from the clinic",
+    "appointment_manage_url": "అపాయింట్‌మెంట్ నిర్వహణ లింక్ (రద్దు లేదా మార్పు)"
    }
   },
   "careWithoutConsent": {

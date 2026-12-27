@@ -2,6 +2,8 @@
   "notifications": {
     "appointmentCalendar": "Dodawanie wizyt do kalendarza z e-maila",
     "appointmentCalendarHelp": "Dołącz plik .ics i link do Kalendarza Google do potwierdzeń i przypomnień. Wiadomości o odwołaniu zawierają plik anulowania.",
+    "appointmentManageLinkWhatsapp": "Dołącz link do zarządzania wizytą w WhatsApp",
+    "appointmentManageLinkWhatsappHelp": "Pozwala, aby wersje robocze potwierdzeń i przypomnień w ręcznym WhatsApp zawierały link do odwołania lub przełożenia wizyty bez dzwonienia. Link otrzyma każda osoba mająca dostęp do tego czatu WhatsApp.",
     "conversation": {
       "awaitingManual": "Oczekuje na ręczne wysłanie",
       "manuallySent": "Wysłanie zadeklarowane przez personel",
@@ -124,7 +126,8 @@
         "confirm_url": "Confirmation link",
         "expires_minutes": "Minutes to confirm",
         "expires_hours": "Hours to confirm",
-        "rejection_message": "Message from the clinic"
+        "rejection_message": "Message from the clinic",
+        "appointment_manage_url": "Link do zarządzania wizytą (odwołaj lub przełóż)"
       }
     },
     "careWithoutConsent": {

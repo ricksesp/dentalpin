@@ -2,6 +2,8 @@
   "notifications": {
     "appointmentCalendar": "மின்னஞ்சலில் இருந்து சந்திப்பைக் காலெண்டரில் சேர்க்கவும்",
     "appointmentCalendarHelp": "உறுதிப்படுத்தல்கள் மற்றும் நினைவூட்டல்களில் .ics கோப்பையும் Google Calendar இணைப்பையும் சேர்க்கவும். ரத்து செய்தால் ரத்துக் கோப்பு இணைக்கப்படும்.",
+    "appointmentManageLinkWhatsapp": "WhatsApp-இல் சந்திப்பு மேலாண்மை இணைப்பைச் சேர்க்கவும்",
+    "appointmentManageLinkWhatsappHelp": "கைமுறை WhatsApp உறுதிப்படுத்தல் மற்றும் நினைவூட்டல் வரைவுகளில் அழைக்காமல் சந்திப்பை ரத்து செய்ய அல்லது மாற்ற இணைப்பைச் சேர்க்க அனுமதிக்கிறது. அந்த WhatsApp-க்கு அணுகல் உள்ள எவரும் இந்த இணைப்பைப் பெறுவார்கள்.",
     "conversation": {
       "awaitingManual": "கைமுறையாக அனுப்பக் காத்திருக்கிறது",
       "manuallySent": "அனுப்பியதாகப் பணியாளர் பதிவு செய்துள்ளார்",
@@ -124,7 +126,8 @@
         "confirm_url": "Confirmation link",
         "expires_minutes": "Minutes to confirm",
         "expires_hours": "Hours to confirm",
-        "rejection_message": "Message from the clinic"
+        "rejection_message": "Message from the clinic",
+        "appointment_manage_url": "சந்திப்பு மேலாண்மை இணைப்பு (ரத்து செய் அல்லது மாற்று)"
       }
     },
     "careWithoutConsent": {

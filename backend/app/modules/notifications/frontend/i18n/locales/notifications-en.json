@@ -2,6 +2,8 @@
  "notifications": {
   "appointmentCalendar": "Add appointments to calendars from email",
   "appointmentCalendarHelp": "Attach an .ics file and offer a Google Calendar link in confirmations and reminders. Cancellations include a cancellation file.",
+  "appointmentManageLinkWhatsapp": "Include appointment manage link in WhatsApp",
+  "appointmentManageLinkWhatsappHelp": "Allows confirmation and reminder drafts in manual WhatsApp to include a link to cancel or reschedule the appointment without calling. Anyone with access to that WhatsApp chat receives the link.",
   "conversation": {
    "awaitingManual": "Awaiting manual delivery",
    "manuallySent": "Sent as declared by staff",
@@ -124,7 +126,8 @@
     "confirm_url": "Confirmation link",
     "expires_minutes": "Minutes to confirm",
     "expires_hours": "Hours to confirm",
-    "rejection_message": "Message from the clinic"
+    "rejection_message": "Message from the clinic",
+    "appointment_manage_url": "Appointment manage link (cancel or reschedule)"
    }
   },
   "careWithoutConsent": {

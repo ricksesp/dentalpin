@@ -2,6 +2,8 @@
   "notifications": {
     "appointmentCalendar": "Termine per E-Mail zum Kalender hinzufügen",
     "appointmentCalendarHelp": "Bestätigungen und Erinnerungen enthalten eine .ics-Datei und einen Google-Kalender-Link. Absagen enthalten eine Stornierungsdatei.",
+    "appointmentManageLinkWhatsapp": "Link zur Terminverwaltung in WhatsApp einfügen",
+    "appointmentManageLinkWhatsappHelp": "Ermöglicht es, dass Bestätigungs- und Erinnerungsentwürfe in manuellem WhatsApp einen Link zum Absagen oder Verschieben des Termins ohne Anruf enthalten. Jede Person mit Zugriff auf dieses WhatsApp erhält den Link.",
     "conversation": {
       "awaitingManual": "Manueller Versand ausstehend",
       "manuallySent": "Versand vom Personal bestätigt",
@@ -124,7 +126,8 @@
         "confirm_url": "Confirmation link",
         "expires_minutes": "Minutes to confirm",
         "expires_hours": "Hours to confirm",
-        "rejection_message": "Message from the clinic"
+        "rejection_message": "Message from the clinic",
+        "appointment_manage_url": "Link zur Terminverwaltung (absagen oder verschieben)"
       }
     },
     "careWithoutConsent": {

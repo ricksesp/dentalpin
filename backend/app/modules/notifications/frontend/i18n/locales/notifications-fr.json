@@ -2,6 +2,8 @@
   "notifications": {
     "appointmentCalendar": "Ajouter un rendez-vous à l’agenda depuis un e-mail",
     "appointmentCalendarHelp": "Joindre un fichier .ics et proposer un lien Google Agenda dans les confirmations et rappels. Les annulations incluent un fichier d’annulation.",
+    "appointmentManageLinkWhatsapp": "Inclure le lien de gestion du rendez-vous dans WhatsApp",
+    "appointmentManageLinkWhatsappHelp": "Permet aux brouillons de confirmation et de rappel dans WhatsApp manuel d'inclure un lien pour annuler ou déplacer le rendez-vous sans appeler. Toute personne ayant accès à ce WhatsApp reçoit le lien.",
     "conversation": {
       "awaitingManual": "En attente d’envoi manuel",
       "manuallySent": "Envoi déclaré par le personnel",
@@ -124,7 +126,8 @@
         "confirm_url": "Confirmation link",
         "expires_minutes": "Minutes to confirm",
         "expires_hours": "Hours to confirm",
-        "rejection_message": "Message from the clinic"
+        "rejection_message": "Message from the clinic",
+        "appointment_manage_url": "Lien de gestion du rendez-vous (annuler ou déplacer)"
       }
     },
     "careWithoutConsent": {

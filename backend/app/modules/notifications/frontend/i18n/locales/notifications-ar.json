@@ -2,6 +2,8 @@
   "notifications": {
     "appointmentCalendar": "إضافة المواعيد إلى التقويم من البريد الإلكتروني",
     "appointmentCalendarHelp": "إرفاق ملف ‎.ics ورابط لتقويم Google بالتأكيدات والتذكيرات، وملف إلغاء عند إلغاء الموعد.",
+    "appointmentManageLinkWhatsapp": "تضمين رابط إدارة الموعد في واتساب",
+    "appointmentManageLinkWhatsappHelp": "يتيح لمسودات التأكيد والتذكير في واتساب اليدوي تضمين رابط لإلغاء الموعد أو تغييره دون الاتصال. يتلقى الرابط أي شخص لديه وصول إلى هذا الواتساب.",
     "conversation": {
       "awaitingManual": "بانتظار الإرسال اليدوي",
       "manuallySent": "أُبلغ عن الإرسال من قِبل الموظفين",
@@ -124,7 +126,8 @@
         "confirm_url": "Confirmation link",
         "expires_minutes": "Minutes to confirm",
         "expires_hours": "Hours to confirm",
-        "rejection_message": "Message from the clinic"
+        "rejection_message": "Message from the clinic",
+        "appointment_manage_url": "رابط إدارة الموعد (إلغاء أو تغيير)"
       }
     },
     "careWithoutConsent": {
