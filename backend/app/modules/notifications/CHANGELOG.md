@@ -1,7 +1,7 @@
 # Changelog — notifications module
 
 ## Unreleased
-- feat(#1950): optional `appointment_manage_url` variable for manual WhatsApp `appointment_confirmation` and `appointment_reminder` templates, gated per clinic by `settings.appointment_manage_link_whatsapp.enabled` (off by default, no migration) with a switch in Settings → Communications and editor help/preview support; the three email-only variables (`appointment_cancel_url`, `appointment_change_url`, `calendar_google_url`) remain private on WhatsApp.
+- feat(#1950): optional `appointment_manage_url` variable for manual WhatsApp `appointment_confirmation` and `appointment_reminder` templates, gated per clinic by `settings.appointment_manage_link_whatsapp.enabled` (off by default, no migration) with a switch in Settings → Communications and editor help/preview support; requests the compact 44-char token format from `online_booking` (`get_appointment_links(..., compact=True)`) while the three email-only variables (`appointment_cancel_url`, `appointment_change_url`, `calendar_google_url`) remain private on WhatsApp and email keeps its JWT format.
 - fix(#1788): a message whose channel has no active adapter spends an attempt on every try. It used to retry for ever, take a place in every outbox batch, and go out, outdated, when the channel was reconnected.
 - feat(#1727): optional `appointment_cancel_url` and `appointment_change_url` variables (email only, never WhatsApp) for appointment confirmation and reminder, built at delivery through the `online_booking` module when active (`manage_links.py`); system templates in all locales show the buttons only when present.
 

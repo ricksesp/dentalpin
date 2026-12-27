@@ -12,7 +12,7 @@ Heavy subscriber + now a publisher. See ADR 0016.
 
 ## Manual WhatsApp appointment manage link (#1950)
 
-`settings.appointment_manage_link_whatsapp.enabled` in the clinic notification JSON defaults to off. `appointment_manage_url` is available only on WhatsApp for `appointment_confirmation` and `appointment_reminder` (the three email-only links stay in `_PRIVATE_ON_WHATSAPP`). `manage_links.prepare_whatsapp_manage_link` resolves the clinic- and patient-scoped visit through `module_registry.get("online_booking").get_appointment_links` on a copy of the render context, leaves the key as `""` when disabled/unavailable/non-public so `StrictUndefined` evaluates `{% if appointment_manage_url %}` cleanly, and never writes tokens to `context_data`.
+`settings.appointment_manage_link_whatsapp.enabled` in the clinic notification JSON defaults to off. `appointment_manage_url` is available only on WhatsApp for `appointment_confirmation` and `appointment_reminder` (the three email-only links stay in `_PRIVATE_ON_WHATSAPP`). `manage_links.prepare_whatsapp_manage_link` resolves the clinic- and patient-scoped visit through `module_registry.get("online_booking").get_appointment_links(db, appointment, compact=True)` on a copy of the render context, leaves the key as `""` when disabled/unavailable/non-public so `StrictUndefined` evaluates `{% if appointment_manage_url %}` cleanly, and never writes tokens to `context_data`.
 
 ## Home reminders (#1587)
 
