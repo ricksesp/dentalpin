@@ -54,11 +54,13 @@ class OnlineBookingModule(BaseModule):
         settings = await db.get(BookingSettings, clinic_id)
         return (settings.accent_color, settings.logo_data) if settings else (None, None)
 
-    async def get_appointment_links(self, db: AsyncSession, appointment) -> dict[str, str]:
-        """Signed cancel / change URLs for a patient email (#1727); ``{}`` when off."""
+    async def get_appointment_links(
+        self, db: AsyncSession, appointment, *, compact: bool = False
+    ) -> dict[str, str]:
+        """Signed manage URLs for a patient notification (#1727, #1950); ``{}`` when off."""
         from .service import BookingService
 
-        return await BookingService.appointment_links(db, appointment)
+        return await BookingService.appointment_links(db, appointment, compact=compact)
 
     def get_permissions(self) -> list[str]:
         return ["read", "write", "settings"]

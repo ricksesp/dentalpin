@@ -1402,22 +1402,38 @@ class BookingService:
             or not config.public_url
         ):
             raise BookingNotFoundError("Not available")
-        try:
-            appointment_id, version = manage.verify(token, clinic_id)
-        except manage.ManageLinkError as exc:
-            raise BookingGoneError("This link is no longer valid") from exc
+        compact_mac: bytes | None = None
+        version: str | None = None
+        if "." in token:
+            try:
+                appointment_id, version = manage.verify(token, clinic_id)
+            except manage.ManageLinkError as exc:
+                raise BookingGoneError("This link is no longer valid") from exc
+        else:
+            if not manage.can_sign():
+                raise BookingGoneError("This link is no longer valid")
+            try:
+                appointment_id, compact_mac = manage.parse_compact(token)
+            except manage.ManageLinkError as exc:
+                raise BookingGoneError("This link is no longer valid") from exc
         appointment = await db.scalar(
             select(Appointment).where(
                 Appointment.id == appointment_id, Appointment.clinic_id == clinic_id
             )
         )
         now = datetime.now(UTC)
-        if (
-            appointment is None
-            or appointment.status not in manage.MANAGEABLE
-            or manage.appointment_version(appointment.start_time) != version
-            or appointment.start_time <= now
-        ):
+        if appointment is None:
+            raise BookingGoneError("This link is no longer valid")
+        if compact_mac is not None:
+            try:
+                manage.verify_compact_mac(
+                    clinic_id, appointment.id, appointment.start_time, compact_mac
+                )
+            except manage.ManageLinkError as exc:
+                raise BookingGoneError("This link is no longer valid") from exc
+        elif manage.appointment_version(appointment.start_time) != version:
+            raise BookingGoneError("This link is no longer valid")
+        if appointment.status not in manage.MANAGEABLE or appointment.start_time <= now:
             raise BookingGoneError("This link is no longer valid")
         late = now >= appointment.start_time - timedelta(hours=config.manage_min_notice_hours)
         return config, appointment, late
@@ -1531,8 +1547,10 @@ class BookingService:
         }
 
     @staticmethod
-    async def appointment_links(db: AsyncSession, appointment: Appointment) -> dict[str, str]:
-        """URLs for the patient emails, or ``{}`` when links are off or no longer useful."""
+    async def _manage_link_config(
+        db: AsyncSession, appointment: Appointment
+    ) -> BookingSettings | None:
+        """Return clinic booking settings when a manage link can be minted for ``appointment``."""
         config = await db.get(BookingSettings, appointment.clinic_id)
         if (
             config is None
@@ -1543,7 +1561,28 @@ class BookingService:
             or datetime.now(UTC)
             >= appointment.start_time - timedelta(hours=config.manage_min_notice_hours)
         ):
+            return None
+        return config
+
+    @staticmethod
+    async def appointment_links(
+        db: AsyncSession, appointment: Appointment, *, compact: bool = False
+    ) -> dict[str, str]:
+        """URLs for patient notifications, or ``{}`` when links are off or no longer useful."""
+        config = await BookingService._manage_link_config(db, appointment)
+        if config is None or not config.public_url:
             return {}
+        if compact:
+            token = manage.mint_compact(
+                appointment.clinic_id, appointment.id, appointment.start_time
+            )
+            if token is None:
+                return {}
+            return {
+                "appointment_manage_url": manage.build_url(
+                    config.public_url, appointment.clinic_id, token, "change"
+                )
+            }
         token = manage.mint(appointment.clinic_id, appointment.id, appointment.start_time)
         if token is None:
             return {}
