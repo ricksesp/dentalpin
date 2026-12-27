@@ -345,7 +345,7 @@ async def test_template_editor_saves_and_previews_whatsapp_manage_url(
     ],
 )
 async def test_enabled_setting_generates_verifiable_link_and_keeps_token_out_of_context(
-    db_session, test_clinic, test_patient, template_key, template_body
+    client, db_session, test_clinic, test_patient, template_key, template_body
 ):
     _, _, visit = await _setup_clinic_world(
         db_session,
@@ -380,11 +380,22 @@ async def test_enabled_setting_generates_verifiable_link_and_keeps_token_out_of_
     link = _extract_manage_url(row.body_text or "")
     assert link is not None
     assert link.startswith(f"{PUBLIC_ORIGIN}/p/booking/manage/{test_clinic.id}#t=")
+    assert len(link) <= 150
     token, intent = _extract_token(link)
     assert intent == "change"
-    verified_id, verified_version = manage.verify(token, test_clinic.id)
-    assert verified_id == visit.id
-    assert verified_version == manage.appointment_version(visit.start_time)
+    assert len(token) == 44 and "." not in token
+    parsed_id, mac = manage.parse_compact(token)
+    assert parsed_id == visit.id
+    manage.verify_compact_mac(test_clinic.id, visit.id, visit.start_time, mac)
+    with pytest.raises(manage.ManageLinkError):
+        manage.verify(token, test_clinic.id)
+
+    # Compact link works end-to-end against the public manage API
+    meta = await client.post(
+        f"/api/v1/online_booking/public/{test_clinic.id}/appointment/meta",
+        json={"token": token},
+    )
+    assert meta.status_code == 200, meta.text
 
     # Token is only in the rendered draft text, never stored in context_data.
     assert "appointment_manage_url" not in (row.context_data or {}) or (
@@ -472,8 +483,10 @@ async def test_open_draft_blocks_after_appointment_lifecycle_change(
         visit.start_time = visit.start_time + timedelta(hours=2)
         visit.end_time = visit.start_time + timedelta(minutes=30)
         await db_session.commit()
-        _, old_version = manage.verify(old_token, test_clinic.id)
-        assert old_version != manage.appointment_version(visit.start_time)
+        parsed_id, old_mac = manage.parse_compact(old_token)
+        assert parsed_id == visit.id
+        with pytest.raises(manage.ManageLinkError):
+            manage.verify_compact_mac(test_clinic.id, visit.id, visit.start_time, old_mac)
     elif case == "cancelled":
         visit.status = "cancelled"
         await db_session.commit()
@@ -691,12 +704,13 @@ async def test_retry_from_messages_generates_manage_link(
     assert failed_row.status == "awaiting_manual"
     link = _extract_manage_url(failed_row.body_text or "")
     assert link is not None
+    assert len(link) <= 150
     token, intent = _extract_token(link)
     assert intent == "change"
-    assert manage.verify(token, test_clinic.id) == (
-        visit.id,
-        manage.appointment_version(visit.start_time),
-    )
+    assert len(token) == 44 and "." not in token
+    parsed_id, mac = manage.parse_compact(token)
+    assert parsed_id == visit.id
+    manage.verify_compact_mac(test_clinic.id, visit.id, visit.start_time, mac)
 
 
 @pytest.mark.asyncio
