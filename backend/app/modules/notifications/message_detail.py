@@ -23,6 +23,7 @@ from app.core.email.branding import apply_branding
 
 from .channels import Channel
 from .gateway import METADATA_ONLY_KEYS
+from .manage_links import MANAGE_LINK_TYPES, WHATSAPP_LINK_KEY
 from .models import CommunicationMessage
 from .schemas import MessageContent, MessageDetailResponse
 from .service import NotificationService
@@ -78,8 +79,11 @@ async def _render_text(
     )
     if template is None or not template.body_text:
         return None, REASON_TEMPLATE_NOT_FOUND
+    context = with_address_line(dict(msg.context_data or {}))
+    if msg.channel == Channel.WHATSAPP.value and msg.template_key in MANAGE_LINK_TYPES:
+        context.setdefault(WHATSAPP_LINK_KEY, "")
     try:
-        text = render_whatsapp_text(template.body_text, with_address_line(msg.context_data or {}))
+        text = render_whatsapp_text(template.body_text, context)
     except TemplateError:
         return None, REASON_RENDER_FAILED
     return MessageContent(kind="text", text=text, rerendered=True), None

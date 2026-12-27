@@ -192,7 +192,7 @@ class TemplateEditor:
             if self.channel == Channel.EMAIL and (system is None or not system.body_html):
                 bundled = email_service.bundled_template(self.key, self.locale, "html")
                 default_locale = bundled[1] if bundled else None
-        samples = example_context(self.key, self.locale, self.clinic)
+        samples = example_context(self.key, self.locale, self.clinic, channel=self.channel)
         copy = _copy(current, self.channel)
         if self.channel == Channel.EMAIL and not (current and current.clinic_id == self.clinic.id):
             bundled_source = email_service.bundled_template_source(self.key, self.locale)
@@ -255,7 +255,9 @@ class TemplateEditor:
     def _render_copy(
         self, content: TemplateCopy, *, minimal: bool = False, validate: bool = True
     ) -> TemplatePreview:
-        context = example_context(self.key, self.locale, self.clinic, minimal=minimal)
+        context = example_context(
+            self.key, self.locale, self.clinic, minimal=minimal, channel=self.channel
+        )
         for key in optional_fields(self.key):
             if key not in context:
                 context[key] = _OptionalUndefined(name=key)

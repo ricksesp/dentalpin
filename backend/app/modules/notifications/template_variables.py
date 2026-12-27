@@ -47,6 +47,9 @@ _APPOINTMENT = (
 _CONTACT = ("clinic_phone", "clinic_address")
 # Signed patient links, built at delivery by the online_booking module (#1727).
 _MANAGE = ("appointment_cancel_url", "appointment_change_url")
+# Single signed manage link for manual WhatsApp appointment messages (#1950).
+_WHATSAPP_MANAGE = ("appointment_manage_url",)
+_WHATSAPP_MANAGE_TYPES = frozenset({"appointment_confirmation", "appointment_reminder"})
 
 # These are send-time keys, independent of the legacy template row's variables
 # metadata and of the internal fields used to identify or revalidate an event.
@@ -106,6 +109,7 @@ _OPTIONAL = {
     "calendar_google_url",
     "appointment_cancel_url",
     "appointment_change_url",
+    "appointment_manage_url",
     "clinic_phone",
     "clinic_address",
     "professional_name",
@@ -173,12 +177,22 @@ def available_fields(key: TemplateKey, channel: Channel) -> tuple[str, ...]:
     if channel not in (Channel.EMAIL, Channel.WHATSAPP):
         return ()
     fields = ("patient_name", "clinic_name", "locale", *_EVENT_FIELDS[key])
-    return tuple(
-        field for field in fields if channel == Channel.EMAIL or field not in _PRIVATE_ON_WHATSAPP
-    )
+    if channel == Channel.EMAIL:
+        return fields
+    whatsapp_fields = tuple(field for field in fields if field not in _PRIVATE_ON_WHATSAPP)
+    if key in _WHATSAPP_MANAGE_TYPES:
+        return (*whatsapp_fields, *_WHATSAPP_MANAGE)
+    return whatsapp_fields
 
 
-def example_context(key: TemplateKey, locale: str, clinic, *, minimal: bool = False) -> dict:
+def example_context(
+    key: TemplateKey,
+    locale: str,
+    clinic,
+    *,
+    minimal: bool = False,
+    channel: Channel = Channel.EMAIL,
+) -> dict:
     context = {
         "patient_name": "Alex Example",
         "clinic_name": "Clínica Ejemplo" if locale == "es" else "Example Dental",
@@ -207,6 +221,7 @@ def example_context(key: TemplateKey, locale: str, clinic, *, minimal: bool = Fa
         "rejection_message": "Example message from the clinic",
         "appointment_cancel_url": "https://example.invalid/p/booking/manage/clinic#t=example&i=cancel",
         "appointment_change_url": "https://example.invalid/p/booking/manage/clinic#t=example&i=change",
+        "appointment_manage_url": "https://example.invalid/p/booking/manage/clinic#t=example&i=change",
         "calendar_google_url": "https://calendar.google.com/calendar/render?action=TEMPLATE&text=Appointment&dates=20270308T093000Z/20270308T100000Z",
         "checkin_url": "https://example.invalid/check-in",
         "public_url": "https://example.invalid/estimate",
@@ -239,7 +254,7 @@ def example_context(key: TemplateKey, locale: str, clinic, *, minimal: bool = Fa
     optional = optional_fields(key) if minimal else set()
     return {
         field: context[field]
-        for field in available_fields(key, Channel.EMAIL)
+        for field in available_fields(key, channel)
         if field not in optional
     }
 
