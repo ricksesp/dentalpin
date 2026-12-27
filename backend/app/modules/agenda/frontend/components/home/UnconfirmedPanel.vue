@@ -170,11 +170,16 @@ function appointmentHref(a: Appointment): string {
       <USkeleton class="h-10 w-full" />
     </div>
 
-    <EmptyState
+    <div
       v-else-if="tomorrowUnconfirmed.length === 0"
-      icon="i-lucide-check-check"
-      :title="t('agendaReminders.empty')"
-    />
+      class="flex items-center justify-center gap-2.5 py-3 text-sm text-muted"
+    >
+      <UIcon
+        name="i-lucide-check-check"
+        class="size-5 shrink-0 text-subtle"
+      />
+      <span>{{ t('agendaReminders.empty') }}</span>
+    </div>
 
     <div v-else>
       <div

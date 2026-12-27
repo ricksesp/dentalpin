@@ -112,10 +112,39 @@ function statusIcon(a: Appointment): string | null {
   }
 }
 
-function apptTitle(a: Appointment): string {
-  const name = [a.patient?.first_name, a.patient?.last_name].filter(Boolean).join(' ') || '—'
-  return `${formatApptTime(a.start_time)} · ${name}`
+function apptPatientName(a: Appointment): string {
+  return [a.patient?.first_name, a.patient?.last_name].filter(Boolean).join(' ') || '—'
 }
+
+function apptTreatment(a: Appointment): string {
+  const names: string[] = []
+  if (a.treatments?.length) {
+    for (const tr of a.treatments) {
+      const name = tr.names?.[locale.value] || tr.names?.es || tr.names?.en || Object.values(tr.names ?? {})[0]
+      if (name && !names.includes(name)) names.push(name)
+    }
+  }
+  if (a.treatment_type && !names.includes(a.treatment_type)) names.push(a.treatment_type)
+  return names.join(', ')
+}
+
+function apptTitle(a: Appointment): string {
+  return `${formatApptTime(a.start_time)} · ${apptPatientName(a)}`
+}
+
+const compactPool = computed<Appointment[]>(() => {
+  const sorted = [...todayAppointments.value].sort(
+    (a, b) => parseWallClock(a.start_time).getTime() - parseWallClock(b.start_time).getTime()
+  )
+  const active = sorted.filter(a => a.status !== 'cancelled')
+  const base = active.length > 0 ? active : sorted
+  const nowMs = now.value.getTime()
+  const upcoming = base.filter(a => a.status !== 'completed' && parseWallClock(a.end_time).getTime() >= nowMs)
+  return upcoming.length > 0 ? upcoming : base
+})
+
+const compactAppointments = computed(() => compactPool.value.slice(0, 5))
+const compactMoreCount = computed(() => Math.max(0, compactPool.value.length - 5))
 
 function isoDay(iso: string): string {
   const d = parseWallClock(iso)
@@ -135,6 +164,7 @@ const isEmpty = computed(() => !pending.value && todayAppointments.value.length 
 
 <template>
   <SectionCard
+    class="today-timeline-card"
     icon="i-lucide-clock"
     icon-role="primary"
     :title="t('dashboard.timeline.title')"
@@ -160,90 +190,155 @@ const isEmpty = computed(() => !pending.value && todayAppointments.value.length 
       <USkeleton class="h-8 w-full" />
     </div>
 
-    <EmptyState
-      v-else-if="isEmpty"
-      icon="i-lucide-calendar-x"
-      :title="t('dashboard.timeline.empty')"
-    />
-
     <div
-      v-else
-      class="relative overflow-x-auto"
+      v-else-if="isEmpty"
+      class="flex items-center justify-center gap-2.5 py-3 text-sm text-muted"
     >
-      <div class="min-w-[480px] md:min-w-[640px]">
-        <div class="relative h-5 border-b border-[var(--color-border-subtle)] mb-3">
-          <span
-            v-for="h in hourMarkers"
-            :key="h"
-            class="absolute top-0 -translate-x-1/2 text-caption text-subtle tnum"
-            :style="{ left: `${((h - hourRange.min) / hourRange.span) * 100}%` }"
-          >
-            {{ String(h).padStart(2, '0') }}
-          </span>
-        </div>
+      <UIcon
+        name="i-lucide-calendar-x"
+        class="size-5 shrink-0 text-subtle"
+      />
+      <span>{{ t('dashboard.timeline.empty') }}</span>
+    </div>
 
-        <div
-          class="relative"
-          :style="{ minHeight: `${Math.max(1, professionalLanes.length) * 36}px` }"
-        >
-          <div class="absolute inset-0 pointer-events-none">
-            <div
+    <div v-else>
+      <div class="timeline-full relative overflow-x-auto">
+        <div class="min-w-[480px] md:min-w-[640px] px-3">
+          <div class="relative h-5 border-b border-[var(--color-border-subtle)] mb-3">
+            <span
               v-for="h in hourMarkers"
               :key="h"
-              class="absolute top-0 bottom-0 w-px bg-[var(--color-border-subtle)]"
+              class="absolute top-0 -translate-x-1/2 text-caption text-subtle tnum"
               :style="{ left: `${((h - hourRange.min) / hourRange.span) * 100}%` }"
-            />
+            >
+              {{ String(h).padStart(2, '0') }}
+            </span>
           </div>
 
           <div
-            v-if="nowLeftPct !== null"
-            class="absolute top-[-1.25rem] bottom-0 z-10 pointer-events-none"
-            :style="{ left: `${nowLeftPct}%` }"
-            :aria-label="`${t('dashboard.timeline.now')} ${nowLabel}`"
+            class="relative"
+            :style="{ minHeight: `${Math.max(1, professionalLanes.length) * 36}px` }"
           >
-            <div class="absolute top-0 -translate-x-1/2 px-1.5 py-0.5 rounded-full bg-[var(--color-primary)] text-white text-micro tnum whitespace-nowrap">
-              {{ nowLabel }}
+            <div class="absolute inset-0 pointer-events-none">
+              <div
+                v-for="h in hourMarkers"
+                :key="h"
+                class="absolute top-0 bottom-0 w-px bg-[var(--color-border-subtle)]"
+                :style="{ left: `${((h - hourRange.min) / hourRange.span) * 100}%` }"
+              />
             </div>
-            <div class="absolute top-5 bottom-0 start-0 w-px bg-[var(--color-primary)]" />
-          </div>
 
-          <div class="relative space-y-1">
             <div
-              v-for="lane in professionalLanes"
-              :key="lane.id"
-              class="relative h-8"
+              v-if="nowLeftPct !== null"
+              class="absolute top-[-1.25rem] bottom-0 z-10 pointer-events-none"
+              :style="{ left: `${nowLeftPct}%` }"
+              :aria-label="`${t('dashboard.timeline.now')} ${nowLabel}`"
             >
-              <button
-                v-for="a in lane.appts"
-                :key="a.id"
-                type="button"
-                class="absolute top-0 h-full rounded-token-sm text-caption truncate px-1.5 text-start focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] transition-[box-shadow] hover:ring-1 hover:ring-[var(--color-border-strong)]"
-                :class="{ 'opacity-50 line-through': a.status === 'cancelled' }"
-                :style="{
-                  left: `${leftPct(a.start_time)}%`,
-                  width: `max(40px, ${widthPct(a.start_time, a.end_time)}%)`,
-                  backgroundColor: `color-mix(in srgb, ${lane.color} 14%, transparent)`,
-                  borderInlineStart: `3px solid ${lane.color}`,
-                  color: 'var(--color-text)'
-                }"
-                :title="`${apptTitle(a)} · ${lane.label}`"
-                @click="openAppointment(a)"
+              <div class="absolute top-0 -translate-x-1/2 px-1.5 py-0.5 rounded-full bg-[var(--color-primary)] text-white text-micro tnum whitespace-nowrap">
+                {{ nowLabel }}
+              </div>
+              <div class="absolute top-5 bottom-0 start-0 w-px bg-[var(--color-primary)]" />
+            </div>
+
+            <div class="relative space-y-1">
+              <div
+                v-for="lane in professionalLanes"
+                :key="lane.id"
+                class="relative h-8"
               >
-                <span class="flex items-center gap-1 min-w-0 h-full">
-                  <UIcon
-                    v-if="statusIcon(a)"
-                    :name="statusIcon(a)!"
-                    class="w-3 h-3 shrink-0"
-                    :style="{ color: lane.color }"
-                  />
-                  <span class="tnum shrink-0 text-subtle">{{ formatApptTime(a.start_time) }}</span>
-                  <span class="truncate">{{ a.patient?.first_name || '—' }}</span>
-                </span>
-              </button>
+                <button
+                  v-for="a in lane.appts"
+                  :key="a.id"
+                  type="button"
+                  class="absolute top-0 h-full rounded-token-sm text-caption truncate px-1.5 text-start focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] transition-[box-shadow] hover:ring-1 hover:ring-[var(--color-border-strong)]"
+                  :class="{ 'opacity-50 line-through': a.status === 'cancelled' }"
+                  :style="{
+                    left: `${leftPct(a.start_time)}%`,
+                    width: `max(40px, ${widthPct(a.start_time, a.end_time)}%)`,
+                    backgroundColor: `color-mix(in srgb, ${lane.color} 14%, transparent)`,
+                    borderInlineStart: `3px solid ${lane.color}`,
+                    color: 'var(--color-text)'
+                  }"
+                  :title="`${apptTitle(a)} · ${lane.label}`"
+                  @click="openAppointment(a)"
+                >
+                  <span class="flex items-center gap-1 min-w-0 h-full">
+                    <UIcon
+                      v-if="statusIcon(a)"
+                      :name="statusIcon(a)!"
+                      class="w-3 h-3 shrink-0"
+                      :style="{ color: lane.color }"
+                    />
+                    <span class="tnum shrink-0 text-subtle">{{ formatApptTime(a.start_time) }}</span>
+                    <span class="truncate">{{ a.patient?.first_name || '—' }}</span>
+                  </span>
+                </button>
+              </div>
             </div>
           </div>
         </div>
       </div>
+
+      <div class="timeline-compact">
+        <ul class="divide-y divide-[var(--color-border-subtle)]">
+          <li
+            v-for="a in compactAppointments"
+            :key="a.id"
+          >
+            <button
+              type="button"
+              class="w-full flex items-center gap-1.5 py-2 text-start text-sm hover:bg-elevated/60 rounded-md px-1 -mx-1 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]"
+              :class="{ 'opacity-50 line-through': a.status === 'cancelled' }"
+              @click="openAppointment(a)"
+            >
+              <span
+                class="w-1 h-4 rounded-full shrink-0"
+                :style="{ backgroundColor: getProfessionalColor(a.professional_id) }"
+              />
+              <span class="tnum text-subtle shrink-0">{{ formatApptTime(a.start_time) }}</span>
+              <span
+                class="text-subtle shrink-0"
+                aria-hidden="true"
+              >·</span>
+              <span class="font-medium text-default truncate">{{ apptPatientName(a) }}</span>
+              <template v-if="apptTreatment(a)">
+                <span
+                  class="text-subtle shrink-0"
+                  aria-hidden="true"
+                >·</span>
+                <span class="text-muted truncate">{{ apptTreatment(a) }}</span>
+              </template>
+            </button>
+          </li>
+        </ul>
+        <NuxtLink
+          v-if="compactMoreCount > 0"
+          to="/appointments"
+          class="mt-2 inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
+        >
+          {{ t('dashboard.timeline.more', { n: compactMoreCount }) }}
+        </NuxtLink>
+      </div>
     </div>
   </SectionCard>
 </template>
+
+<style scoped>
+.today-timeline-card {
+  container-type: inline-size;
+}
+
+.timeline-compact {
+  display: none;
+}
+
+@container (max-width: 520px) {
+  .timeline-full {
+    display: none;
+  }
+
+  .timeline-compact {
+    display: block;
+  }
+}
+</style>
