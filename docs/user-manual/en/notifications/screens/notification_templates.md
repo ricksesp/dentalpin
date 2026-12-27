@@ -12,7 +12,7 @@ related_permissions:
   - notifications.templates.write
 related_paths:
   - backend/app/modules/notifications/frontend/components/settings/NotificationTemplatesPage.vue
-last_verified_commit: c2ec538
+last_verified_commit: 4991a5c
 ---
 
 # Notification templates
@@ -23,7 +23,11 @@ uses clinic text or a system default, or has no system text.
 
 - **Email** supports a subject, an HTML body, and optional plain text. When Online Booking is enabled, the message type list also includes **Online request: confirm by email**, **Online request: declined**, and **Confirmed online request (staff)** (email only).
 - **WhatsApp** supports plain text when the clinic has selected manual WhatsApp.
-  Use the provider settings for approved WhatsApp templates.
+  Use the provider settings for approved WhatsApp templates. For **Appointment
+  confirmation** and **Appointment reminder**, the variable list also includes
+  the optional `appointment_manage_url` field (manual WhatsApp only; wrap it in
+  `{% if appointment_manage_url %}…{% endif %}` so the block is omitted when no
+  link is available).
 - **SMS and Web Push** show the configured copy in read-only mode. Their standard text exists in Spanish and English; in any other language patients get the English text.
 
 The clinic address appears on one line. Missing address parts are skipped.

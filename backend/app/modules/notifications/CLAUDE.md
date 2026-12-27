@@ -10,6 +10,10 @@ Heavy subscriber + now a publisher. See ADR 0016.
 
 `settings.appointment_calendar.enabled` in the clinic notification JSON defaults to off. The email adapter reads the clinic and patient-scoped visit at delivery, including retries. Keep calendar bytes and links out of the outbox and other channels. If calendar preparation fails, the email adapter logs the exception and sends the email without the attachment or link. The editor uses synthetic examples independently of delivery settings. An imported file or Google Calendar copy may require manual changes.
 
+## Manual WhatsApp appointment manage link (#1950)
+
+`settings.appointment_manage_link_whatsapp.enabled` in the clinic notification JSON defaults to off. `appointment_manage_url` is available only on WhatsApp for `appointment_confirmation` and `appointment_reminder` (the three email-only links stay in `_PRIVATE_ON_WHATSAPP`). `manage_links.prepare_whatsapp_manage_link` resolves the clinic- and patient-scoped visit through `module_registry.get("online_booking").get_appointment_links` on a copy of the render context, leaves the key as `""` when disabled/unavailable/non-public so `StrictUndefined` evaluates `{% if appointment_manage_url %}` cleanly, and never writes tokens to `context_data`.
+
 ## Home reminders (#1587)
 
 The appointment-reminders preview returns contact flags only. The send endpoint locks future scheduled visits and shares tasks.enqueue_reminder and the appointment/start key with the sweep. Explicit WhatsApp requires a manual adapter. Automatic delivery uses the clinic order and fallback, excluding disabled mail. Background dispatch after commit is limited to newly prepared rows. Normal outbox retries still apply.

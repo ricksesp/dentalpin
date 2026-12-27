@@ -36,6 +36,7 @@ the same button fills agenda's `appointment.mobile.quick_actions` slot
 (mobile quick-actions sheet) when the patient has a phone.
 Appointment notifications use the existing agenda menu.
 Missing or invalid text is recorded as skipped.
+For `appointment_confirmation` and `appointment_reminder`, the adapter calls `notifications.manage_links.prepare_whatsapp_manage_link` inside a savepoint on a copy of the context; when the clinic enables `settings.appointment_manage_link_whatsapp.enabled` and `online_booking` can mint a public manage link, `appointment_manage_url` is populated only in the rendered draft text (never stored in `context_data`). When unavailable or on error, it renders as empty string so `{% if appointment_manage_url %}` omits the block cleanly.
 
 Record affirmative WhatsApp consent on the patient's communications
 preferences card. The adapter requires the existing consent timestamp.

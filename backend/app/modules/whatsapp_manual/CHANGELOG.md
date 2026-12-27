@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- feat(#1950): populate the optional `appointment_manage_url` variable at dispatch for `appointment_confirmation` and `appointment_reminder` drafts via `notifications.manage_links.prepare_whatsapp_manage_link` inside a savepoint when the clinic opt-in and `online_booking` manage links are enabled; signed WhatsApp consent and draft revalidation on open remain unchanged.
 - feat(#1692): offer **Send by WhatsApp** in the mobile agenda quick-actions sheet through the `appointment.mobile.quick_actions` slot (patients with a phone, `whatsapp_manual.write`). It queues a tray draft, so the gateway and the tray check the recorded WhatsApp consent before anything opens in WhatsApp.
 - refactor(#1329): dates, times and amounts in the frontend pass the UI language through `intlLocale()`, so a language can pin its calendar and digits; no change for any shipped language.
 - feat(#1587): Walk through pending drafts with a staff confirmation after each return.

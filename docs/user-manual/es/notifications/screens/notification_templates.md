@@ -12,7 +12,7 @@ related_permissions:
   - notifications.templates.write
 related_paths:
   - backend/app/modules/notifications/frontend/components/settings/NotificationTemplatesPage.vue
-last_verified_commit: c2ec538
+last_verified_commit: 4991a5c
 screenshots:
   - notifications/notification-templates-email.png
   - notifications/notification-templates-whatsapp.png
@@ -29,7 +29,10 @@ texto de sistema.
   texto sin formato opcional. Cuando la reserva online está activa, la lista de tipos incluye también **Solicitud online: confirmar por email**, **Solicitud online: rechazada** y **Solicitud online confirmada (personal)** (solo correo electrónico).
 - **WhatsApp** permite editar texto sin formato cuando la clínica usa el
   adaptador manual. Las plantillas aprobadas se gestionan en los ajustes
-  del proveedor.
+  del proveedor. En **Confirmación de cita** y **Recordatorio de cita**,
+  la lista de variables ofrece además el campo opcional `appointment_manage_url`
+  (solo en WhatsApp manual; envuélvelo con `{% if appointment_manage_url %}…{% endif %}`
+  para omitir el bloque cuando no haya enlace).
 - **SMS y Push web** muestran el texto en modo de solo lectura. Su texto de serie existe en español e inglés; en cualquier otro idioma el paciente recibe el texto en inglés.
 
 La dirección de la clínica aparece en una línea. Se omiten las partes que falten.

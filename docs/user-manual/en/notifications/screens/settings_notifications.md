@@ -35,7 +35,7 @@ screenshots:
 related_paths:
   - backend/app/modules/notifications/frontend/components/settings/EmailBranding.vue
   - backend/app/modules/notifications/frontend/pages/settings/notifications.vue
-last_verified_commit: 0f9f943
+last_verified_commit: 4991a5c
 ---
 
 # Notification settings
@@ -83,6 +83,14 @@ For a custom HTML email, wrap the whole link and attachment hint in a condition.
 ```
 
 Send another confirmation after moving an appointment. Cancellation emails include a cancellation file. Patients may need to edit or delete imported copies and Google events manually.
+
+### Appointment manage link in manual WhatsApp
+
+Under **Channels**, turn on **Include appointment manage link in WhatsApp** and save. This setting defaults to off for each clinic.
+
+When enabled alongside **Online booking** and manage links configured with a public URL (`https://` reachable from outside the clinic network), manual WhatsApp **Appointment confirmation** and **Appointment reminder** drafts populate the optional `appointment_manage_url` variable. The link lets the patient cancel or reschedule without calling; keep in mind that anyone with access to that WhatsApp chat receives the link.
+
+Wrap the link block in your WhatsApp template with `{% if appointment_manage_url %}…{% endif %}` so the message renders cleanly whenever a link cannot be minted (for example, inside the minimum-notice window or when the setting is off).
 
 ### Email design
 

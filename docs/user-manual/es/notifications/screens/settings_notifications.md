@@ -35,7 +35,7 @@ screenshots:
 related_paths:
   - backend/app/modules/notifications/frontend/components/settings/EmailBranding.vue
   - backend/app/modules/notifications/frontend/pages/settings/notifications.vue
-last_verified_commit: 0f9f943
+last_verified_commit: 4991a5c
 ---
 
 # Ajustes de notificaciones
@@ -83,6 +83,14 @@ Si usas una plantilla propia, añade el enlace en el cuerpo HTML y protege todo 
 ```
 
 Al cambiar la hora, envía una nueva confirmación. El correo de cancelación incluye un archivo de cancelación. Las copias importadas y los eventos creados en Google pueden requerir una edición o eliminación manual.
+
+### Enlace de gestión de cita en WhatsApp manual
+
+En **Canales**, activa **Incluir enlace para gestionar la cita en WhatsApp** y guarda los cambios. La opción está desactivada por defecto para cada clínica.
+
+Cuando está activa junto con **Reserva online** y los enlaces de gestión configurados con una dirección pública (`https://` accesible desde internet), los borradores de **Confirmación de cita** y **Recordatorio de cita** de WhatsApp manual rellenan la variable opcional `appointment_manage_url`. El enlace permite al paciente cancelar o cambiar la cita sin llamar; ten en cuenta que lo recibirá cualquier persona con acceso a ese chat de WhatsApp.
+
+Protege el bloque en tu plantilla de WhatsApp con `{% if appointment_manage_url %}…{% endif %}` para que el mensaje salga limpio cuando no se pueda generar el enlace (por ejemplo, si falta menos del aviso mínimo configurado o la opción está desactivada).
 
 ### Diseño de los correos
 
