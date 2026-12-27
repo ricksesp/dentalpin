@@ -1,5 +1,6 @@
 """Prepare WhatsApp drafts for staff using the notification outbox."""
 
+import logging
 from datetime import datetime
 from uuid import UUID
 from zoneinfo import ZoneInfo
@@ -12,10 +13,16 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.auth.models import Clinic
 from app.core.pdf_locales import format_pdf_date
 from app.modules.notifications.channels import AdapterResult, Channel, OutboundMessage, SendStatus
+from app.modules.notifications.manage_links import (
+    MANAGE_LINK_TYPES,
+    WHATSAPP_LINK_KEY,
+    prepare_whatsapp_manage_link,
+)
 from app.modules.notifications.models import ClinicChannelSettings
 from app.modules.notifications.template_rendering import render_whatsapp_text, whatsapp_text_fits
 
 ADAPTER_NAME = "whatsapp_manual"
+logger = logging.getLogger(__name__)
 
 
 class ManualWhatsAppAdapter:
@@ -79,6 +86,24 @@ class ManualWhatsAppAdapter:
                         # In the order of the locale the draft renders in (#1211).
                         context["appointment_date"] = format_pdf_date(local_start, msg.locale)
                         context["appointment_time"] = local_start.strftime("%H:%M")
+                try:
+                    # Savepoint: a database error while preparing the link must not
+                    # abort the delivery transaction or block the WhatsApp draft.
+                    async with db.begin_nested():
+                        await prepare_whatsapp_manage_link(
+                            db, msg.clinic_id, msg.patient_id, msg.template_key, context
+                        )
+                except Exception:
+                    logger.exception(
+                        "Could not build the WhatsApp appointment manage link "
+                        "(clinic=%s, template=%s)",
+                        msg.clinic_id,
+                        msg.template_key,
+                    )
+                    if msg.template_key in MANAGE_LINK_TYPES:
+                        context[WHATSAPP_LINK_KEY] = ""
+                    else:
+                        context.pop(WHATSAPP_LINK_KEY, None)
                 plain = render_whatsapp_text(plain, context)
         except (TemplateError, ValueError):
             return AdapterResult(
