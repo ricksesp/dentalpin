@@ -1263,24 +1263,40 @@
       "reset": "Eredeti elrendezés visszaállítása",
       "confirm": "Visszaállítja a kezdőlap eredeti elrendezését az egész rendelőben?",
       "drag": "{name} húzása",
-      "before": "{name} előrébb",
-      "after": "{name} hátrébb",
-      "narrow": "{name} keskenyítése",
-      "wide": "{name} szélesítése",
-      "hideButton": "Elrejtés",
+      "gripLabel": "„{name}” áthelyezése. Nyilakkal mozgatható, Delete gombbal elrejthető",
+      "widthSlider": "„{name}” szélessége",
+      "heightSlider": "„{name}” magassága",
       "hide": "{name} elrejtése",
       "show": "{name} megjelenítése",
       "tray": "Rejtett kártyák ({n})",
-      "empty": "Az Elrejtés ide helyezi a kártyát.",
+      "trayHint": "Húzzon vissza egy kártyát a kezdőlapra vagy kattintson rá",
+      "empty": "Húzza ide az elrejteni kívánt kártyákat",
       "dirty": "Nem mentett módosítások",
       "leave": "Kilép és elveti a változtatásokat?",
       "discard": "Kilépés mentés nélkül",
       "full": "teljes",
       "minimum": "(minimum)",
-      "moved": "{name} a(z) {n}. helyen",
-      "resized": "{name}, szélesség {size}",
-      "removed": "{name} rejtett",
-      "restored": "{name} látható"
+      "rowFilled": "a sor automatikusan kitöltődik",
+      "help": "Fogantyú: húzás vagy nyilak · Jobb szél: szélesség · Alsó szél: magasság · Delete: elrejtés",
+      "movedBefore": "{name} áthelyezve {target} elé",
+      "movedAfter": "{name} áthelyezve {target} mögé",
+      "sizeChanged": "{name}: szélesség {width}, {height}",
+      "heightChanged": "{name}: {height}",
+      "removed": "{name} elrejtve, a tálcán",
+      "restored": "{name} visszakerült a kezdőlapra",
+      "widths": {
+        "3": "negyed sor",
+        "4": "egyharmad",
+        "6": "fél sor",
+        "8": "kétharmad",
+        "9": "háromnegyed",
+        "12": "teljes sor"
+      },
+      "heights": {
+        "0": "automatikus magasság",
+        "1": "közepes magasság",
+        "2": "nagy magasság"
+      }
     },
     "greetings": {
       "morning": "Jó reggelt",
@@ -1299,7 +1315,8 @@
       "title": "Ma",
       "empty": "Mára nincs beütemezett időpont",
       "now": "Most",
-      "openSchedule": "Naptár megnyitása"
+      "openSchedule": "Naptár megnyitása",
+      "more": "+{n} további"
     },
     "todayKpi": {
       "title": "Mai időpontok",

@@ -1263,24 +1263,40 @@
       "reset": "Volver al diseño original",
       "confirm": "¿Restablecer el diseño original de Inicio para toda la clínica?",
       "drag": "Arrastrar {name}",
-      "before": "Mover antes {name}",
-      "after": "Mover después {name}",
-      "narrow": "Más estrecha, {name}",
-      "wide": "Más ancha, {name}",
-      "hideButton": "Ocultar",
+      "gripLabel": "Mover «{name}». Flechas para mover, Supr para ocultar",
+      "widthSlider": "Ancho de «{name}»",
+      "heightSlider": "Alto de «{name}»",
       "hide": "Ocultar {name}",
       "show": "Mostrar {name}",
       "tray": "Tarjetas ocultas ({n})",
-      "empty": "Usa «Ocultar» para enviar una tarjeta aquí.",
+      "trayHint": "Arrastra una tarjeta a Inicio o púlsala",
+      "empty": "Aquí se dejan las tarjetas que quieras ocultar",
       "dirty": "Tienes cambios sin guardar",
       "leave": "¿Salir de Inicio y descartar los cambios?",
       "discard": "Salir sin guardar",
       "full": "entero",
       "minimum": "(mínimo)",
-      "moved": "{name}, movida a la posición {n}",
-      "resized": "{name}, ancho {size}",
-      "removed": "{name}, oculta",
-      "restored": "{name}, visible"
+      "rowFilled": "la fila se rellena",
+      "help": "Asa: arrastra o usa las flechas · Borde derecho: ancho · Borde inferior: alto · Supr: ocultar",
+      "movedBefore": "{name} movida antes de {target}",
+      "movedAfter": "{name} movida después de {target}",
+      "sizeChanged": "{name}: ancho {width}, {height}",
+      "heightChanged": "{name}: {height}",
+      "removed": "{name} oculta, en la bandeja",
+      "restored": "{name} vuelve a Inicio",
+      "widths": {
+        "3": "un cuarto",
+        "4": "un tercio",
+        "6": "media fila",
+        "8": "dos tercios",
+        "9": "tres cuartos",
+        "12": "fila entera"
+      },
+      "heights": {
+        "0": "alto automático",
+        "1": "alto medio",
+        "2": "alto grande"
+      }
     },
     "greetings": {
       "morning": "Buenos días",
@@ -1299,7 +1315,8 @@
       "title": "Hoy",
       "empty": "No hay citas programadas para hoy",
       "now": "Ahora",
-      "openSchedule": "Abrir agenda"
+      "openSchedule": "Abrir agenda",
+      "more": "+{n} más"
     },
     "todayKpi": {
       "title": "Citas hoy",

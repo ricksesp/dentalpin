@@ -5,24 +5,43 @@
       "reset": "Restaurar layout original",
       "confirm": "Restaurar o layout original do início para toda a clínica?",
       "drag": "Arrastar {name}",
-      "before": "Mover {name} para antes",
-      "after": "Mover {name} para depois",
-      "narrow": "Estreitar {name}",
-      "wide": "Ampliar {name}",
-      "hideButton": "Ocultar",
+      "gripLabel": "Mover \"{name}\". Setas para mover, Delete para ocultar",
+      "widthSlider": "Largura de \"{name}\"",
+      "heightSlider": "Altura de \"{name}\"",
       "hide": "Ocultar {name}",
       "show": "Mostrar {name}",
       "tray": "Cartões ocultos ({n})",
-      "empty": "Use Ocultar para mover um cartão para cá.",
+      "trayHint": "Arraste um cartão para o Início ou clique nele",
+      "empty": "Solte aqui os cartões que quiser ocultar",
       "dirty": "Há alterações não salvas",
       "leave": "Sair e descartar as alterações?",
       "discard": "Sair sem salvar",
       "full": "inteiro",
       "minimum": "(mínimo)",
-      "moved": "{name} na posição {n}",
-      "resized": "{name}, largura {size}",
-      "removed": "{name} oculto",
-      "restored": "{name} visível"
+      "rowFilled": "a linha se preenche",
+      "help": "Alça: arraste ou use as setas · Borda direita: largura · Borda inferior: altura · Delete: ocultar",
+      "movedBefore": "{name} movido antes de {target}",
+      "movedAfter": "{name} movido depois de {target}",
+      "sizeChanged": "{name}: largura {width}, {height}",
+      "heightChanged": "{name}: {height}",
+      "removed": "{name} oculto, na bandeja",
+      "restored": "{name} voltou ao Início",
+      "widths": {
+        "3": "um quarto",
+        "4": "um terço",
+        "6": "meia linha",
+        "8": "dois terços",
+        "9": "três quartos",
+        "12": "linha inteira"
+      },
+      "heights": {
+        "0": "altura automática",
+        "1": "altura média",
+        "2": "altura grande"
+      }
+    },
+    "timeline": {
+      "more": "+{n} mais"
     }
   },
   "actions": {

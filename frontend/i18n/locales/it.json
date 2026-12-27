@@ -1263,24 +1263,40 @@
       "reset": "Ripristina disposizione originale",
       "confirm": "Ripristinare la disposizione originale per tutto lo studio?",
       "drag": "Trascina {name}",
-      "before": "Sposta prima {name}",
-      "after": "Sposta dopo {name}",
-      "narrow": "Restringi {name}",
-      "wide": "Allarga {name}",
-      "hideButton": "Nascondi",
+      "gripLabel": "Sposta «{name}». Frecce per spostare, Canc per nascondere",
+      "widthSlider": "Larghezza di «{name}»",
+      "heightSlider": "Altezza di «{name}»",
       "hide": "Nascondi {name}",
       "show": "Mostra {name}",
       "tray": "Schede nascoste ({n})",
-      "empty": "Usa Nascondi per spostare qui una scheda.",
+      "trayHint": "Trascina una scheda in Home o premila",
+      "empty": "Trascina qui le schede che vuoi nascondere",
       "dirty": "Modifiche non salvate",
       "leave": "Uscire e annullare le modifiche?",
       "discard": "Esci senza salvare",
       "full": "intera",
       "minimum": "(minimo)",
-      "moved": "{name} in posizione {n}",
-      "resized": "{name}, larghezza {size}",
-      "removed": "{name} nascosta",
-      "restored": "{name} visibile"
+      "rowFilled": "la riga si riempie",
+      "help": "Maniglia: trascina o usa le frecce · Bordo destro: larghezza · Bordo inferiore: altezza · Canc: nascondi",
+      "movedBefore": "{name} spostata prima di {target}",
+      "movedAfter": "{name} spostata dopo {target}",
+      "sizeChanged": "{name}: larghezza {width}, {height}",
+      "heightChanged": "{name}: {height}",
+      "removed": "{name} nascosta, nel vassoio",
+      "restored": "{name} riportata in Home",
+      "widths": {
+        "3": "un quarto",
+        "4": "un terzo",
+        "6": "mezza riga",
+        "8": "due terzi",
+        "9": "tre quarti",
+        "12": "riga intera"
+      },
+      "heights": {
+        "0": "altezza automatica",
+        "1": "altezza media",
+        "2": "altezza grande"
+      }
     },
     "greetings": {
       "morning": "Buongiorno",
@@ -1299,7 +1315,8 @@
       "title": "Oggi",
       "empty": "Nessun appuntamento in programma per oggi",
       "now": "Adesso",
-      "openSchedule": "Apri agenda"
+      "openSchedule": "Apri agenda",
+      "more": "+{n} altri"
     },
     "todayKpi": {
       "title": "Appuntamenti di oggi",

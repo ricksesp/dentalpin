@@ -22,7 +22,8 @@ import type { Component } from 'vue'
 import type { PermissionValue } from '~/config/permissions'
 import type { SettingsCategoryId } from './useSettingsRegistry'
 
-export type DashboardWidth = 4 | 6 | 8 | 12
+export type DashboardWidth = 3 | 4 | 6 | 8 | 9 | 12
+export type DashboardHeight = 1 | 2
 
 export interface SlotEntry<Ctx = unknown> {
   /**

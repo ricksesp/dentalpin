@@ -1263,24 +1263,40 @@
       "reset": "Restore original layout",
       "confirm": "Restore the original Home layout for the whole clinic?",
       "drag": "Drag {name}",
-      "before": "Move {name} earlier",
-      "after": "Move {name} later",
-      "narrow": "Make {name} narrower",
-      "wide": "Make {name} wider",
-      "hideButton": "Hide",
+      "gripLabel": "Move \"{name}\". Arrow keys to move, Delete to hide",
+      "widthSlider": "Width of \"{name}\"",
+      "heightSlider": "Height of \"{name}\"",
       "hide": "Hide {name}",
       "show": "Show {name}",
       "tray": "Hidden cards ({n})",
-      "empty": "Use Hide to move a card here.",
+      "trayHint": "Drag a card to Home or press it",
+      "empty": "Drop cards here to hide them",
       "dirty": "You have unsaved changes",
       "leave": "Leave Home and discard your changes?",
       "discard": "Leave without saving",
       "full": "full",
       "minimum": "(minimum)",
-      "moved": "{name} moved to position {n}",
-      "resized": "{name}, width {size}",
-      "removed": "{name} hidden",
-      "restored": "{name} visible"
+      "rowFilled": "row fills automatically",
+      "help": "Handle: drag or use arrow keys · Right edge: width · Bottom edge: height · Delete: hide",
+      "movedBefore": "{name} moved before {target}",
+      "movedAfter": "{name} moved after {target}",
+      "sizeChanged": "{name}: width {width}, {height}",
+      "heightChanged": "{name}: {height}",
+      "removed": "{name} hidden, in the tray",
+      "restored": "{name} returned to Home",
+      "widths": {
+        "3": "one quarter",
+        "4": "one third",
+        "6": "half row",
+        "8": "two thirds",
+        "9": "three quarters",
+        "12": "full row"
+      },
+      "heights": {
+        "0": "auto height",
+        "1": "medium height",
+        "2": "tall height"
+      }
     },
     "greetings": {
       "morning": "Good morning",
@@ -1299,7 +1315,8 @@
       "title": "Today",
       "empty": "No appointments scheduled for today",
       "now": "Now",
-      "openSchedule": "Open schedule"
+      "openSchedule": "Open schedule",
+      "more": "+{n} more"
     },
     "todayKpi": {
       "title": "Appointments today",

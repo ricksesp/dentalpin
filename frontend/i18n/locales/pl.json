@@ -1263,24 +1263,40 @@
       "reset": "Przywróć pierwotny układ",
       "confirm": "Przywrócić pierwotny układ strony głównej dla całej kliniki?",
       "drag": "Przeciągnij {name}",
-      "before": "Przesuń {name} wcześniej",
-      "after": "Przesuń {name} później",
-      "narrow": "Zwęź {name}",
-      "wide": "Poszerz {name}",
-      "hideButton": "Ukryj",
+      "gripLabel": "Przenieś „{name}”. Strzałki przenoszą, Delete ukrywa",
+      "widthSlider": "Szerokość karty „{name}”",
+      "heightSlider": "Wysokość karty „{name}”",
       "hide": "Ukryj {name}",
       "show": "Pokaż {name}",
       "tray": "Ukryte karty ({n})",
-      "empty": "Użyj przycisku Ukryj, aby przenieść tu kartę.",
+      "trayHint": "Przeciągnij kartę na stronę główną lub naciśnij ją",
+      "empty": "Upuść tutaj karty, które chcesz ukryć",
       "dirty": "Masz niezapisane zmiany",
       "leave": "Wyjść i odrzucić zmiany?",
       "discard": "Wyjdź bez zapisywania",
       "full": "całość",
       "minimum": "(minimum)",
-      "moved": "{name} na pozycji {n}",
-      "resized": "{name}, szerokość {size}",
-      "removed": "{name} ukryto",
-      "restored": "{name} widoczna"
+      "rowFilled": "wiersz wypełnia się automatycznie",
+      "help": "Uchwyt: przeciągnij lub użyj strzałek · Prawa krawędź: szerokość · Dolna krawędź: wysokość · Delete: ukryj",
+      "movedBefore": "{name} przeniesiona przed {target}",
+      "movedAfter": "{name} przeniesiona za {target}",
+      "sizeChanged": "{name}: szerokość {width}, {height}",
+      "heightChanged": "{name}: {height}",
+      "removed": "{name} ukryta, w zasobniku",
+      "restored": "{name} przywrócona na stronę główną",
+      "widths": {
+        "3": "ćwierć wiersza",
+        "4": "jedna trzecia",
+        "6": "pół wiersza",
+        "8": "dwie trzecie",
+        "9": "trzy czwarte",
+        "12": "cały wiersz"
+      },
+      "heights": {
+        "0": "wysokość automatyczna",
+        "1": "średnia wysokość",
+        "2": "duża wysokość"
+      }
     },
     "greetings": {
       "morning": "Dzień dobry",
@@ -1299,7 +1315,8 @@
       "title": "Dzisiaj",
       "empty": "Brak wizyt zaplanowanych na dzisiaj",
       "now": "Teraz",
-      "openSchedule": "Otwórz terminarz"
+      "openSchedule": "Otwórz terminarz",
+      "more": "+{n} więcej"
     },
     "todayKpi": {
       "title": "Dzisiejsze wizyty",

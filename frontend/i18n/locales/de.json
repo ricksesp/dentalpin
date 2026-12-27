@@ -1263,24 +1263,40 @@
       "reset": "Ursprüngliches Layout wiederherstellen",
       "confirm": "Ursprüngliches Layout der Startseite für die gesamte Praxis wiederherstellen?",
       "drag": "{name} ziehen",
-      "before": "{name} nach vorne",
-      "after": "{name} nach hinten",
-      "narrow": "{name} schmaler",
-      "wide": "{name} breiter",
-      "hideButton": "Ausblenden",
+      "gripLabel": "„{name}“ verschieben. Pfeiltasten zum Verschieben, Entf zum Ausblenden",
+      "widthSlider": "Breite von „{name}“",
+      "heightSlider": "Höhe von „{name}“",
       "hide": "{name} ausblenden",
       "show": "{name} einblenden",
       "tray": "Ausgeblendete Karten ({n})",
-      "empty": "Mit Ausblenden verschieben Sie Karten hierher.",
+      "trayHint": "Karte auf die Startseite ziehen oder anklicken",
+      "empty": "Ziehen Sie Karten hierher, um sie auszublenden",
       "dirty": "Ungespeicherte Änderungen",
       "leave": "Startseite verlassen und Änderungen verwerfen?",
       "discard": "Ohne Speichern verlassen",
       "full": "voll",
       "minimum": "(Minimum)",
-      "moved": "{name} auf Position {n} verschoben",
-      "resized": "{name}, Breite {size}",
-      "removed": "{name} ausgeblendet",
-      "restored": "{name} sichtbar"
+      "rowFilled": "Zeile füllt sich automatisch",
+      "help": "Griff: ziehen oder Pfeiltasten · Rechter Rand: Breite · Unterer Rand: Höhe · Entf: ausblenden",
+      "movedBefore": "{name} vor {target} verschoben",
+      "movedAfter": "{name} nach {target} verschoben",
+      "sizeChanged": "{name}: Breite {width}, {height}",
+      "heightChanged": "{name}: {height}",
+      "removed": "{name} ausgeblendet, in der Ablage",
+      "restored": "{name} wieder auf der Startseite",
+      "widths": {
+        "3": "ein Viertel",
+        "4": "ein Drittel",
+        "6": "halbe Zeile",
+        "8": "zwei Drittel",
+        "9": "drei Viertel",
+        "12": "volle Zeile"
+      },
+      "heights": {
+        "0": "automatische Höhe",
+        "1": "mittlere Höhe",
+        "2": "große Höhe"
+      }
     },
     "greetings": {
       "morning": "Guten Morgen",
@@ -1299,7 +1315,8 @@
       "title": "Heute",
       "empty": "Keine Termine für heute geplant",
       "now": "Jetzt",
-      "openSchedule": "Terminkalender öffnen"
+      "openSchedule": "Terminkalender öffnen",
+      "more": "+{n} weitere"
     },
     "todayKpi": {
       "title": "Termine heute",

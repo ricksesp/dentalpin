@@ -1263,24 +1263,40 @@
       "reset": "Repor disposição original",
       "confirm": "Repor a disposição original da página inicial para toda a clínica?",
       "drag": "Arrastar {name}",
-      "before": "Mover {name} para antes",
-      "after": "Mover {name} para depois",
-      "narrow": "Estreitar {name}",
-      "wide": "Alargar {name}",
-      "hideButton": "Ocultar",
+      "gripLabel": "Mover «{name}». Setas para mover, Delete para ocultar",
+      "widthSlider": "Largura de «{name}»",
+      "heightSlider": "Altura de «{name}»",
       "hide": "Ocultar {name}",
       "show": "Mostrar {name}",
       "tray": "Cartões ocultos ({n})",
-      "empty": "Use Ocultar para mover um cartão para aqui.",
+      "trayHint": "Arraste um cartão para o Início ou prima-o",
+      "empty": "Largue aqui os cartões que pretende ocultar",
       "dirty": "Tem alterações por guardar",
       "leave": "Sair e descartar as alterações?",
       "discard": "Sair sem guardar",
       "full": "inteiro",
       "minimum": "(mínimo)",
-      "moved": "{name} na posição {n}",
-      "resized": "{name}, largura {size}",
-      "removed": "{name} oculto",
-      "restored": "{name} visível"
+      "rowFilled": "a linha preenche-se",
+      "help": "Pega: arrastar ou usar setas · Borda direita: largura · Borda inferior: altura · Delete: ocultar",
+      "movedBefore": "{name} movido antes de {target}",
+      "movedAfter": "{name} movido depois de {target}",
+      "sizeChanged": "{name}: largura {width}, {height}",
+      "heightChanged": "{name}: {height}",
+      "removed": "{name} oculto, no tabuleiro",
+      "restored": "{name} voltou ao Início",
+      "widths": {
+        "3": "um quarto",
+        "4": "um terço",
+        "6": "meia linha",
+        "8": "dois terços",
+        "9": "três quartos",
+        "12": "linha inteira"
+      },
+      "heights": {
+        "0": "altura automática",
+        "1": "altura média",
+        "2": "altura grande"
+      }
     },
     "greetings": {
       "morning": "Bom dia",
@@ -1299,7 +1315,8 @@
       "title": "Hoje",
       "empty": "Sem consultas agendadas para hoje",
       "now": "Agora",
-      "openSchedule": "Abrir agenda"
+      "openSchedule": "Abrir agenda",
+      "more": "+{n} mais"
     },
     "todayKpi": {
       "title": "Consultas de hoje",

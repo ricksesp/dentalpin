@@ -1263,24 +1263,40 @@
       "reset": "Rétablir la disposition initiale",
       "confirm": "Rétablir la disposition initiale de l’accueil pour tout le cabinet ?",
       "drag": "Glisser {name}",
-      "before": "Avancer {name}",
-      "after": "Reculer {name}",
-      "narrow": "Réduire {name}",
-      "wide": "Élargir {name}",
-      "hideButton": "Masquer",
+      "gripLabel": "Déplacer « {name} ». Flèches pour déplacer, Suppr pour masquer",
+      "widthSlider": "Largeur de « {name} »",
+      "heightSlider": "Hauteur de « {name} »",
       "hide": "Masquer {name}",
       "show": "Afficher {name}",
       "tray": "Cartes masquées ({n})",
-      "empty": "Utilisez Masquer pour placer une carte ici.",
+      "trayHint": "Glissez une carte vers l'accueil ou cliquez dessus",
+      "empty": "Déposez ici les cartes que vous souhaitez masquer",
       "dirty": "Modifications non enregistrées",
       "leave": "Quitter l’accueil et perdre les modifications ?",
       "discard": "Quitter sans enregistrer",
       "full": "entière",
       "minimum": "(minimum)",
-      "moved": "{name} en position {n}",
-      "resized": "{name}, largeur {size}",
-      "removed": "{name} masquée",
-      "restored": "{name} visible"
+      "rowFilled": "la ligne se remplit",
+      "help": "Poignée : glisser ou flèches · Bord droit : largeur · Bord inférieur : hauteur · Suppr : masquer",
+      "movedBefore": "{name} déplacée avant {target}",
+      "movedAfter": "{name} déplacée après {target}",
+      "sizeChanged": "{name} : largeur {width}, {height}",
+      "heightChanged": "{name} : {height}",
+      "removed": "{name} masquée, dans le bac",
+      "restored": "{name} remise sur l'accueil",
+      "widths": {
+        "3": "un quart",
+        "4": "un tiers",
+        "6": "demi-ligne",
+        "8": "deux tiers",
+        "9": "trois quarts",
+        "12": "ligne entière"
+      },
+      "heights": {
+        "0": "hauteur automatique",
+        "1": "hauteur moyenne",
+        "2": "grande hauteur"
+      }
     },
     "greetings": {
       "morning": "Bonjour",
@@ -1299,7 +1315,8 @@
       "title": "Aujourd'hui",
       "empty": "Aucun rendez-vous prévu aujourd'hui",
       "now": "Maintenant",
-      "openSchedule": "Ouvrir l'agenda"
+      "openSchedule": "Ouvrir l'agenda",
+      "more": "+{n} de plus"
     },
     "todayKpi": {
       "title": "Rendez-vous du jour",

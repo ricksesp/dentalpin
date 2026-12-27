@@ -1263,24 +1263,40 @@
       "reset": "恢复初始布局",
       "confirm": "为整个诊所恢复首页初始布局？",
       "drag": "拖动{name}",
-      "before": "前移{name}",
-      "after": "后移{name}",
-      "narrow": "缩窄{name}",
-      "wide": "加宽{name}",
-      "hideButton": "隐藏",
+      "gripLabel": "移动“{name}”。方向键移动，Delete 键隐藏",
+      "widthSlider": "“{name}”宽度",
+      "heightSlider": "“{name}”高度",
       "hide": "隐藏{name}",
       "show": "显示{name}",
       "tray": "隐藏的卡片（{n}）",
-      "empty": "使用“隐藏”将卡片移至此处。",
+      "trayHint": "将卡片拖回首页或点击恢复",
+      "empty": "将想隐藏的卡片拖到这里",
       "dirty": "有未保存的更改",
       "leave": "离开首页并放弃更改？",
       "discard": "不保存并离开",
       "full": "整行",
       "minimum": "（最小）",
-      "moved": "{name}已移动到第{n}位",
-      "resized": "{name}宽度为{size}",
-      "removed": "{name}已隐藏",
-      "restored": "{name}已显示"
+      "rowFilled": "该行自动填满",
+      "help": "手柄：拖动或方向键 · 右边缘：宽度 · 下边缘：高度 · Delete：隐藏",
+      "movedBefore": "{name} 已移至 {target} 之前",
+      "movedAfter": "{name} 已移至 {target} 之后",
+      "sizeChanged": "{name}：宽度 {width}，{height}",
+      "heightChanged": "{name}：{height}",
+      "removed": "{name} 已隐藏至托盘",
+      "restored": "{name} 已恢复到首页",
+      "widths": {
+        "3": "四分之一行",
+        "4": "三分之一行",
+        "6": "半行",
+        "8": "三分之二行",
+        "9": "四分之三行",
+        "12": "整行"
+      },
+      "heights": {
+        "0": "自动高度",
+        "1": "中等高度",
+        "2": "较高高度"
+      }
     },
     "greetings": {
       "morning": "早上好",
@@ -1299,7 +1315,8 @@
       "title": "今天",
       "empty": "今天没有预约",
       "now": "现在",
-      "openSchedule": "打开日程"
+      "openSchedule": "打开日程",
+      "more": "另有 {n} 项"
     },
     "todayKpi": {
       "title": "今日预约",
