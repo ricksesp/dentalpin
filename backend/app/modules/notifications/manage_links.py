@@ -98,7 +98,7 @@ async def prepare_whatsapp_manage_link(
     )
     if appointment is None:
         return
-    links = await provider(db, appointment)
-    url = links.get("appointment_change_url") or ""
+    links = await provider(db, appointment, compact=True)
+    url = links.get(WHATSAPP_LINK_KEY) or links.get("appointment_change_url") or ""
     if url and _is_public_whatsapp_url(url):
         context[WHATSAPP_LINK_KEY] = url
