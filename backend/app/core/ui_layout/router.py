@@ -37,14 +37,23 @@ class HomeLayoutV1(BaseModel):
 
 
 class Card(BaseModel):
+    model_config = ConfigDict(extra="forbid")
     id: CardId
-    w: Literal[4, 6, 8, 12]
+    w: Literal[3, 4, 6, 8, 9, 12]
+    h: Literal[1, 2] | None = None
 
     @field_validator("w", mode="before")
     @classmethod
     def integer_width(cls, value: object) -> object:
         if type(value) is not int:
             raise ValueError("Width must be an integer")
+        return value
+
+    @field_validator("h", mode="before")
+    @classmethod
+    def integer_height(cls, value: object) -> object:
+        if type(value) is not int:
+            raise ValueError("Height must be an integer")
         return value
 
 
@@ -78,7 +87,7 @@ async def _write_layout(db: AsyncSession, ctx: ClinicContext, layout: HomeLayout
     if layout is None:
         ui.pop("home_layout", None)
     else:
-        ui["home_layout"] = layout.model_dump()
+        ui["home_layout"] = layout.model_dump(exclude_none=True)
     if ui:
         settings["ui"] = ui
     else:
@@ -87,7 +96,7 @@ async def _write_layout(db: AsyncSession, ctx: ClinicContext, layout: HomeLayout
     await db.commit()
 
 
-@router.put("/home")
+@router.put("/home", response_model_exclude_none=True)
 async def save_home(
     layout: HomeLayout,
     ctx: Annotated[ClinicContext, Depends(get_clinic_context)],

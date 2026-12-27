@@ -31,6 +31,22 @@ V2 = {
     "hidden": [CARDS[0], CARDS[5]],
 }
 
+V2_DRAG = {
+    "version": 2,
+    "items": [
+        {"id": CARDS[0], "w": 3},
+        {"id": CARDS[1], "w": 4, "h": 1},
+        {"id": CARDS[2], "w": 3, "h": 2},
+        {"id": CARDS[3], "w": 9},
+        {"id": CARDS[4], "w": 6, "h": 1},
+        {"id": CARDS[5], "w": 6},
+        {"id": CARDS[6], "w": 8, "h": 2},
+        {"id": CARDS[7], "w": 4},
+        {"id": CARDS[8], "w": 12},
+    ],
+    "hidden": [CARDS[2]],
+}
+
 
 async def settings(client: AsyncClient, headers: dict) -> dict:
     response = await client.get("/api/v1/auth/clinics", headers=headers)
@@ -38,7 +54,7 @@ async def settings(client: AsyncClient, headers: dict) -> dict:
     return response.json()["data"][0]["settings"]
 
 
-@pytest.mark.parametrize("payload", [PAYLOAD, V2])
+@pytest.mark.parametrize("payload", [PAYLOAD, V2, V2_DRAG])
 @pytest.mark.parametrize("extra", [{}, {"ui": {"other": True}}])
 async def test_nine_cards_round_trip(
     client: AsyncClient,
@@ -133,7 +149,15 @@ async def test_invalid_v2(client: AsyncClient, auth_headers: dict, test_clinic: 
     before = await settings(client, auth_headers)
     card = {"id": "test", "w": 4}
     for invalid in (
-        *[{"items": [{"id": "test", "w": w}]} for w in [0, 5, 10, 13, "4", 4.0, None]],
+        *[
+            {"items": [{"id": "test", "w": w}]}
+            for w in [0, 2, 5, 7, 10, 11, 13, "4", 4.0, True, None]
+        ],
+        *[
+            {"items": [{"id": "test", "w": 4, "h": h}]}
+            for h in [0, -1, 3, "1", 1.0, True, False, None]
+        ],
+        {"items": [{"id": "test", "w": 4, "extra": 1}]},
         {"items": [card, card]},
         {"items": [{"id": "a/b", "w": 4}]},
         {"items": [{"id": str(i), "w": 4} for i in range(61)]},
