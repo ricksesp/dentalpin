@@ -120,6 +120,32 @@ describe('notification template editor', () => {
     wrapper.unmount()
   })
 
+  it('shows and inserts the optional WhatsApp appointment_manage_url variable', async () => {
+    api.get.mockResolvedValue({ data: {
+      ...selection,
+      variables: [
+        { key: 'patient_name', optional: false, example: 'Alex Example' },
+        {
+          key: 'appointment_manage_url',
+          optional: true,
+          example: 'https://example.invalid/p/booking/manage/clinic#t=example&i=change'
+        }
+      ]
+    } })
+    const wrapper = await mountEditor()
+    await flushPromises()
+    await wrapper.findAll('select')[1]!.setValue('whatsapp')
+    await flushPromises()
+    expect(wrapper.text()).toContain('https://example.invalid/p/booking/manage/clinic#t=example&i=change')
+    expect(wrapper.text()).toMatch(/appointment_manage_url|gestionar la cita|manage link/i)
+    await wrapper.get('textarea').setValue('Link: ')
+    await button(wrapper, /appointment_manage_url/).trigger('click')
+    expect(wrapper.get('textarea').element.value).toBe(
+      'Link: {{ appointment_manage_url if appointment_manage_url is defined and appointment_manage_url is not none else \'\' }}'
+    )
+    wrapper.unmount()
+  })
+
   it('preserves the draft and displays field validation returned by the server', async () => {
     const wrapper = await mountEditor()
     await flushPromises()

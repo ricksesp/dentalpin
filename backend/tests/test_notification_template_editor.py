@@ -323,9 +323,10 @@ async def test_legacy_create_checks_the_full_key_including_inactive_rows(
 
 def test_every_notification_type_has_a_synthetic_context():
     for key in NOTIFICATION_TYPES:
-        sample = example_context(key, "es", None)
-        assert set(sample) == set(available_fields(key, Channel.EMAIL))
-        assert set(available_fields(key, Channel.WHATSAPP)) <= sample.keys()
+        email_sample = example_context(key, "es", None, channel=Channel.EMAIL)
+        assert set(email_sample) == set(available_fields(key, Channel.EMAIL))
+        wa_sample = example_context(key, "es", None, channel=Channel.WHATSAPP)
+        assert set(wa_sample) == set(available_fields(key, Channel.WHATSAPP))
 
 
 async def test_default_is_editable_and_saves_without_an_implicit_override(
