@@ -253,9 +253,7 @@ def example_context(
     context = with_address_line(context)
     optional = optional_fields(key) if minimal else set()
     return {
-        field: context[field]
-        for field in available_fields(key, channel)
-        if field not in optional
+        field: context[field] for field in available_fields(key, channel) if field not in optional
     }
 
 

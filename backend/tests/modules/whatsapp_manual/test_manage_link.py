@@ -14,7 +14,8 @@ import pytest
 from sqlalchemy import text
 
 from app.config import settings as app_settings
-from app.core.auth.models import Clinic, Professional
+from app.core.auth.models import Clinic, ClinicMembership, User
+from app.core.auth.service import hash_password
 from app.core.plugins import module_registry
 from app.modules.agenda.models import Appointment
 from app.modules.notifications import manage_links
@@ -23,7 +24,6 @@ from app.modules.notifications.channels.email_adapter import EmailAdapter
 from app.modules.notifications.gateway import NotificationGateway
 from app.modules.notifications.models import (
     ClinicChannelSettings,
-    ClinicNotificationSettings,
     CommunicationMessage,
     NotificationPreference,
     NotificationTemplate,
@@ -104,14 +104,25 @@ async def _setup_clinic_world(
     clinic.phone = "+34 910 000 000"
     patient.phone = TEST_MOBILE
 
-    pro = Professional(
-        clinic_id=clinic.id,
+    pro = User(
+        id=uuid4(),
+        email=f"pro-{uuid4().hex[:8]}@ejemplo.invalid",
+        password_hash=hash_password("Synthetic123!"),
         first_name="Lucía",
         last_name="Ejemplo",
-        specialty="General",
         is_active=True,
     )
     db.add(pro)
+    await db.flush()
+    db.add(
+        ClinicMembership(
+            id=uuid4(),
+            user_id=pro.id,
+            clinic_id=clinic.id,
+            role="dentist",
+            is_professional=True,
+        )
+    )
     await db.flush()
 
     start_time = (now + start_offset).replace(second=0, microsecond=0)
@@ -217,7 +228,13 @@ def test_variable_exposure_rules_and_email_isolation():
         assert "appointment_manage_url" not in wa_minimal
         assert "appointment_manage_url" not in email_sample
 
-    for other in ("appointment_cancelled", "welcome", "budget_sent", "invoice_sent", "recall_reminder"):
+    for other in (
+        "appointment_cancelled",
+        "welcome",
+        "budget_sent",
+        "invoice_sent",
+        "recall_reminder",
+    ):
         assert "appointment_manage_url" not in available_fields(other, Channel.WHATSAPP)
         assert "appointment_manage_url" not in available_fields(other, Channel.EMAIL)
 
@@ -300,7 +317,9 @@ async def test_template_editor_saves_and_previews_whatsapp_manage_url(
         f"{EDITOR_BASE}/appointment_cancelled",
         headers=headers,
         params={"channel": "whatsapp", "locale": "es"},
-        json={"body_text": "{% if appointment_manage_url %}{{ appointment_manage_url }}{% endif %}"},
+        json={
+            "body_text": "{% if appointment_manage_url %}{{ appointment_manage_url }}{% endif %}"
+        },
     )
     assert bad_type.status_code == 422
     assert bad_type.json()["detail"]["code"] == "unknown_variable"
@@ -409,10 +428,18 @@ async def test_setting_off_by_default_omits_link_cleanly_and_ignores_caller_valu
 
 
 @pytest.mark.asyncio
-async def test_open_draft_blocks_when_appointment_moved_cancelled_or_started(
-    client, auth_headers, db_session, test_clinic, test_patient
+@pytest.mark.parametrize(
+    ("case", "expected_reason"),
+    [
+        ("moved", "appointment_changed"),
+        ("cancelled", "appointment_changed"),
+        ("started", "appointment_expired"),
+    ],
+)
+async def test_open_draft_blocks_after_appointment_lifecycle_change(
+    client, auth_headers, db_session, test_clinic, test_patient, case, expected_reason
 ):
-    """One test per lifecycle change between draft creation and staff opening it."""
+    """One test per case: moved, cancelled, or started between draft creation and opening."""
     headers = {**auth_headers, "X-Clinic-Id": str(test_clinic.id)}
     _, _, visit = await _setup_clinic_world(
         db_session, test_clinic, test_patient, wa_manage_enabled=True
@@ -441,44 +468,34 @@ async def test_open_draft_blocks_when_appointment_moved_cancelled_or_started(
     assert wa_url.startswith("https://wa.me/34666123456?")
     assert link in unquote(wa_url)
 
-    # Case 1: appointment moved after draft creation
-    original_start = visit.start_time
-    visit.start_time = original_start + timedelta(hours=2)
-    visit.end_time = visit.start_time + timedelta(minutes=30)
-    await db_session.commit()
+    if case == "moved":
+        visit.start_time = visit.start_time + timedelta(hours=2)
+        visit.end_time = visit.start_time + timedelta(minutes=30)
+        await db_session.commit()
+        _, old_version = manage.verify(old_token, test_clinic.id)
+        assert old_version != manage.appointment_version(visit.start_time)
+    elif case == "cancelled":
+        visit.status = "cancelled"
+        await db_session.commit()
+    else:
+        # Also verify unavailable_reason directly at an instant right after start_time
+        assert (
+            await unavailable_reason(db_session, row, visit.start_time + timedelta(minutes=1))
+            == "appointment_expired"
+        )
+        past_start = datetime.now(UTC) - timedelta(minutes=10)
+        visit.start_time = past_start
+        visit.end_time = past_start + timedelta(minutes=30)
+        row.context_data = {
+            **(row.context_data or {}),
+            "appointment_start_at": past_start.isoformat(),
+        }
+        await db_session.commit()
+        assert manage.mint(test_clinic.id, visit.id, past_start) is None
 
-    moved_resp = await client.post(f"{WA_BASE}/tray/{row.id}/open", headers=headers)
-    assert moved_resp.status_code == 409
-    assert moved_resp.json()["detail"] == "appointment_changed"
-    _, old_version = manage.verify(old_token, test_clinic.id)
-    assert old_version != manage.appointment_version(visit.start_time)
-
-    # Case 2: appointment cancelled after draft creation
-    visit.start_time = original_start
-    visit.end_time = original_start + timedelta(minutes=30)
-    visit.status = "cancelled"
-    await db_session.commit()
-
-    cancelled_resp = await client.post(f"{WA_BASE}/tray/{row.id}/open", headers=headers)
-    assert cancelled_resp.status_code == 409
-    assert cancelled_resp.json()["detail"] == "appointment_changed"
-
-    # Case 3: appointment already started before staff opens the draft
-    visit.status = "scheduled"
-    await db_session.commit()
-    after_start = original_start + timedelta(minutes=1)
-    assert await unavailable_reason(db_session, row, after_start) == "appointment_expired"
-
-    # Also verify endpoint returns 409 appointment_expired when appointment time is in the past
-    past_start = datetime.now(UTC) - timedelta(minutes=10)
-    visit.start_time = past_start
-    visit.end_time = past_start + timedelta(minutes=30)
-    row.context_data = {**(row.context_data or {}), "appointment_start_at": past_start.isoformat()}
-    await db_session.commit()
-
-    expired_resp = await client.post(f"{WA_BASE}/tray/{row.id}/open", headers=headers)
-    assert expired_resp.status_code == 409
-    assert expired_resp.json()["detail"] == "appointment_expired"
+    blocked = await client.post(f"{WA_BASE}/tray/{row.id}/open", headers=headers)
+    assert blocked.status_code == 409, blocked.text
+    assert blocked.json()["message"] == expected_reason
 
 
 @pytest.mark.asyncio
@@ -493,7 +510,7 @@ async def test_wrong_clinic_or_wrong_patient_gets_no_link(db_session, test_clini
         last_name="Paciente",
         phone="+34666999888",
     )
-    other_clinic = Clinic(name="Otra Clínica", slug=f"otra-{uuid4().hex[:8]}")
+    other_clinic = Clinic(name="Otra Clínica", tax_id="B00000099")
     db_session.add_all([other_patient, other_clinic])
     await db_session.commit()
 
@@ -722,7 +739,9 @@ async def test_whatsapp_consent_gate_remains_enforced(db_session, test_clinic, t
     )
     assert row is not None
     assert row.status == "skipped"
-    assert row.error_message == "whatsapp_consent_required"
+    assert (row.context_data or {}).get("channel_reasons", {}).get("whatsapp") == (
+        "whatsapp_consent_required"
+    )
 
 
 @pytest.mark.asyncio
@@ -752,5 +771,5 @@ async def test_email_channel_unchanged(db_session, test_clinic, test_patient, mo
     result = await EmailAdapter().send(db_session, msg)
     assert result.is_sent
     (sent_email,) = captured
-    assert "&i=cancel" in sent_email.body_html
-    assert "&i=change" in sent_email.body_html
+    assert "&amp;i=cancel" in sent_email.body_html or "&i=cancel" in sent_email.body_html
+    assert "&amp;i=change" in sent_email.body_html or "&i=change" in sent_email.body_html

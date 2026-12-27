@@ -92,9 +92,7 @@ async def prepare_whatsapp_manage_link(
             Appointment.id == appointment_id,
             Appointment.clinic_id == clinic_id,
             Appointment.patient_id == patient_id,
-            ClinicNotificationSettings.settings.contains(
-                {WHATSAPP_SETTING_KEY: {"enabled": True}}
-            ),
+            ClinicNotificationSettings.settings.contains({WHATSAPP_SETTING_KEY: {"enabled": True}}),
         )
         .execution_options(populate_existing=True)
     )
