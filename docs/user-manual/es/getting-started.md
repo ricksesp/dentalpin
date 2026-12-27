@@ -77,12 +77,15 @@ Al editar un usuario, solo se guardan los campos modificados. Si se rechaza alg�
 
 ## Personalizar Inicio
 
-Si puedes editar los ajustes de la clínica, pulsa **Personalizar** junto al saludo. La tarjeta de primeros pasos se mantiene arriba mientras esté activa.
+Si puedes editar los ajustes de la clínica, pulsa **Personalizar** junto al saludo. La tarjeta de primeros pasos se mantiene arriba mientras esté activa. Las filas incompletas se estiran solas para no dejar huecos, incluso cuando otro usuario ve menos tarjetas por permisos.
 
-- Arrastra una tarjeta por el asa para cambiar su posición, incluso entre grupos.
-- Tira del borde derecho para ajustar el ancho. En una tableta puedes elegir media fila o la fila entera, según el espacio disponible. En el móvil verás una columna y podrás ajustar el ancho para pantallas grandes con **−** y **+**.
-- Pulsa **Ocultar** para enviar una tarjeta a **Tarjetas ocultas**. Pulsa **+** junto a su nombre para recuperarla.
+- **Mover**: arrastra una tarjeta desde el asa (`⠿`) para colocarla en otra posición, incluso entre bloques. Una barra de inserción indica exactamente dónde caerá.
+- **Ancho**: tira del borde derecho para ajustar el ancho a ¼, ⅓, ½, ⅔, ¾ o entero (en tableta, media fila o fila entera). En móvil las tarjetas se apilan en una sola columna y se conserva el ancho guardado para pantallas grandes.
+- **Alto**: tira del borde inferior para elegir entre alto automático, medio o grande (también disponible en móvil). Desde la esquina inferior derecha puedes ajustar ancho y alto a la vez.
+- **Ocultar y recuperar**: arrastra la tarjeta hasta la bandeja **Tarjetas ocultas** o pulsa **×** en su cabecera. Para devolver una tarjeta, arrastra su etiqueta a la posición deseada en Inicio o púlsala.
 
-Con el teclado usa **Tab** o **Mayús + Tab** para recorrer los controles y **Intro** o **Espacio** para activarlos. Las flechas de cada tarjeta cambian su posición y los botones **−** y **+** ajustan su ancho.
+Con el teclado usa **Tab** o **Mayús + Tab** para recorrer los controles: en el asa, las flechas mueven la tarjeta y **Supr** o **Retroceso** la ocultan; en el borde derecho, **←** y **→** cambian el ancho; en el borde inferior, **↑** y **↓** cambian el alto; en la bandeja, **Intro** o **Espacio** recuperan la tarjeta.
 
 **Guardar** aplica los cambios a toda la clínica. Cada persona sigue viendo solo las tarjetas para las que tiene permiso. **Cancelar** descarta la edición. Para recuperar las tarjetas, los anchos y el orden iniciales, pulsa **Volver al diseño original** y confirma.
+
+![Editor de Inicio con arrastre y ajuste de tamaño](../../screenshots/home/customize-home.png)

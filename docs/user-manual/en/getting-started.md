@@ -77,12 +77,15 @@ When editing a user, only changed fields are saved. If a value is rejected, the 
 
 ## Customize Home
 
-If you can edit clinic settings, select **Customize** next to the greeting. The Getting started card stays first while active.
+If you can edit clinic settings, select **Customize** next to the greeting. The Getting started card stays first while active. Incomplete rows stretch automatically to leave no gaps, including when a colleague sees fewer cards due to permissions.
 
-- Drag a card by its handle to move it, even across groups.
-- Drag its right edge to resize it. Tablets offer half or full rows depending on available space. Phones show one column and let you set the width for larger screens using **−** and **+**.
-- Select **Hide** to send a card to **Hidden cards**. Select **+** next to its name to bring it back.
+- **Move**: drag a card by its handle (`⠿`) to reposition it, even across groups. An insertion bar shows exactly where it will land.
+- **Width**: drag the right edge to snap to ¼, ⅓, ½, ⅔, ¾ or full width (tablets offer half or full rows). Phones stack cards in a single column while preserving saved widths for larger screens.
+- **Height**: drag the bottom edge to switch between auto, medium or tall height (also available on mobile). Drag the bottom-right corner to adjust width and height together.
+- **Hide and restore**: drag a card into the **Hidden cards** tray or press **×** in its header. To bring a card back, drag its chip onto Home at the desired position or press it.
 
-Use **Tab** or **Shift + Tab** to move between controls and **Enter** or **Space** to activate them. Each card has arrow buttons to change its position and **−** and **+** buttons to adjust its width.
+With a keyboard, use **Tab** or **Shift + Tab** to move between controls: on the handle, arrow keys move the card and **Delete** or **Backspace** hides it; on the right edge, **←** and **→** adjust width; on the bottom edge, **↑** and **↓** adjust height; in the tray, **Enter** or **Space** restores the card.
 
 **Save** applies the changes to the whole clinic. Each person still sees only the cards their permissions allow. **Cancel** discards your edits. To recover the original cards, widths and order, select **Restore original layout** and confirm.
+
+![Home layout editor with drag and resize handles](../../screenshots/home/customize-home.png)
