@@ -1,9 +1,10 @@
 """Authenticated staff intake workflow. The signing surface is a separate change."""
 
-from typing import Annotated, Literal
+from typing import Annotated, Literal, get_args
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request, Response
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -22,6 +23,7 @@ from .models import FormVersion, Intake
 from .schemas import (
     AdministrativeReview,
     ClinicalReview,
+    ContextField,
     FormDefinition,
     PublicSubmit,
     Purpose,
@@ -332,6 +334,10 @@ async def get_admin(
             "mode": row.mode,
             "patient_name": f"{patient.first_name} {patient.last_name}" if patient else None,
             "current": current,
+            "record_updated_at": patient.updated_at if patient else None,
+            "record_changed_since_signing": bool(
+                patient and row.signed_at and patient.updated_at > row.signed_at
+            ),
             "evidence": {
                 key: (row.evidence or {}).get(key)
                 for key in ("signer_name", "relationship", "signed_at")
@@ -369,6 +375,8 @@ async def get_clinical(
     await record_access(row.patient_id, "patient_intake_clinical")
     response.headers["Cache-Control"] = "no-store"
     patient = await db.get(Patient, row.patient_id)
+    context = await Clinical.get_medical_context(db, ctx.clinic_id, row.patient_id)
+    context_fields = get_args(ContextField)
     current = {
         "allergies": [
             a.name for a in await Clinical.list_allergies(db, ctx.clinic_id, row.patient_id)
@@ -389,13 +397,23 @@ async def get_clinical(
             **intake_summary(row),
             "patient_name": f"{patient.first_name} {patient.last_name}" if patient else None,
             "current": current,
+            "current_context": {key: getattr(context, key) for key in context_fields}
+            if context
+            else {},
+            "context_updated_at": context.last_updated_at if context else None,
+            "context_changed_since_signing": bool(
+                context
+                and context.last_updated_at
+                and row.signed_at
+                and context.last_updated_at > row.signed_at
+            ),
             "health": (row.answers or {}).get("health"),
             "review": row.clinical_review,
         }
     }
 
 
-@router.post("/intakes/{intake_id}/admin", status_code=204)
+@router.post("/intakes/{intake_id}/admin", status_code=204, response_model=None)
 async def review_admin(
     intake_id: UUID,
     data: AdministrativeReview,
@@ -404,11 +422,16 @@ async def review_admin(
     _patient: WritePatient,
     _consent: WriteConsent,
     db: Db,
-) -> None:
-    await service.review_admin(db, ctx.clinic_id, intake_id, ctx.user_id, data)
+) -> Response | None:
+    try:
+        await service.review_admin(db, ctx.clinic_id, intake_id, ctx.user_id, data)
+    except HTTPException as exc:
+        if exc.status_code == 409 and isinstance(exc.detail, dict):
+            return JSONResponse(status_code=409, content={"detail": exc.detail})
+        raise
 
 
-@router.post("/intakes/{intake_id}/clinical", status_code=204)
+@router.post("/intakes/{intake_id}/clinical", status_code=204, response_model=None)
 async def review_clinical(
     intake_id: UUID,
     data: ClinicalReview,
@@ -416,8 +439,13 @@ async def review_clinical(
     _: ClinicalReviewPermission,
     _write: WriteHealth,
     db: Db,
-) -> None:
-    patient_id = await service.review_clinical(db, ctx.clinic_id, intake_id, ctx.user_id, data)
+) -> Response | None:
+    try:
+        patient_id = await service.review_clinical(db, ctx.clinic_id, intake_id, ctx.user_id, data)
+    except HTTPException as exc:
+        if exc.status_code == 409 and isinstance(exc.detail, dict):
+            return JSONResponse(status_code=409, content={"detail": exc.detail})
+        raise
     if patient_id is not None:
         # The existing medical timeline subscriber opens its own session.
         await db.commit()

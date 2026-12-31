@@ -1,6 +1,6 @@
 """Fixed destinations with versioned, clinic-controlled wording."""
 
-from datetime import date
+from datetime import date, datetime
 from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, StringConstraints, model_validator
@@ -175,6 +175,8 @@ class SignedAnswers(IntakeInput):
 
 class AdministrativeReview(IntakeInput):
     fields: set[ContactField] = Field(default_factory=set)
+    overwrite: set[ContactField] = Field(default_factory=set)
+    seen_updated_at: datetime | None = None
     apply_choices: bool = False
     verified_channels: set[Channel] = Field(default_factory=set)
 
@@ -186,6 +188,8 @@ class DiseaseReview(IntakeInput):
 
 class ClinicalReview(IntakeInput):
     fields: set[ContextField] = Field(default_factory=set)
+    overwrite: set[ContextField] = Field(default_factory=set)
+    seen_updated_at: datetime | None = None
     allergies: dict[Index, Literal["low", "medium", "high", "critical"]] = Field(
         default_factory=dict
     )

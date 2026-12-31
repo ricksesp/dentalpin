@@ -269,7 +269,12 @@ async def review_admin(
         if proposed[field] != getattr(patient, field)
     }
     if changes and patient.updated_at > intake.signed_at:
-        raise HTTPException(409, "Patient contact details have changed since signing")
+        conflicts = sorted(changes.keys() - review.overwrite)
+        if conflicts:
+            raise HTTPException(409, {"code": "contact_conflict", "fields": conflicts})
+        # The reviewer confirmed what the screen showed; refuse if the record moved since.
+        if review.seen_updated_at != patient.updated_at:
+            raise HTTPException(409, {"code": "record_changed_again"})
     if changes:
         await PatientService.update_patient(db, patient, changes)
     if review.apply_choices:
@@ -310,15 +315,23 @@ async def review_clinical(
     }
     if not review.fields <= proposed.keys():
         raise HTTPException(422, "Select only confirmed clinical answers")
-    fields = {key: proposed[key] for key in review.fields}
     context = await Clinical.get_medical_context(db, clinic_id, patient.id)
+    fields = {
+        key: proposed[key]
+        for key in review.fields
+        if context is None or getattr(context, key) != proposed[key]
+    }
     if (
         fields
         and context
         and context.last_updated_at
         and context.last_updated_at > intake.signed_at
     ):
-        raise HTTPException(409, "Medical context has changed since signing")
+        conflicts = sorted(fields.keys() - review.overwrite)
+        if conflicts:
+            raise HTTPException(409, {"code": "clinical_conflict", "fields": conflicts})
+        if review.seen_updated_at != context.last_updated_at:
+            raise HTTPException(409, {"code": "record_changed_again"})
     if fields:
         await Clinical.upsert_medical_context(db, clinic_id, patient.id, fields, user_id)
 

@@ -21,3 +21,4 @@ Optional backend for versioned first-visit forms and staff review.
   and the [staff endpoint permissions](../../../../docs/technical/patient_intake/permissions.md) when changing the contract.
 - The consent provenance stores the GDPR ledger UUID without a foreign key. The
   manifest requires GDPR at runtime. A GDPR branch downgrade leaves intake tables intact.
+- Review conflicts: if the patient or medical context was modified after signing, a selected field with a different value is a conflict even when the current value is empty. The endpoints answer 409 `{code, fields}` and write nothing unless the field is in `overwrite` and `seen_updated_at` matches the record's current `updated_at` / `last_updated_at`. Selecting nothing never checks or writes.

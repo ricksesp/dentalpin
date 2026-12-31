@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Require explicit confirmation for conflicting signed intake review fields: when the record was modified after signing, `POST .../admin` and `.../clinical` answer 409 with the list of conflicting fields and write nothing until they are listed in `overwrite`, together with the `seen_updated_at` the reviewer saw (409 `record_changed_again` if the record moved since). An empty selection still marks the review as done.
+
 - Add the in-clinic tablet flow: staff request a 30-minute link/QR
   (`POST /intakes/request`), the patient fills personal data and a health
   questionnaire (public page `/p/intake`, token in the URL fragment, hash stored,
